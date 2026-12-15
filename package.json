@@ -1,0 +1,11 @@
+{
+  "name": "tetris-online",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [],
+  "type": "module",
+  "private": true
+}
