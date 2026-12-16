@@ -1,10 +1,8 @@
 import { expect, test } from "vitest";
 
-// En rojo hasta la fase 2: `test.fails` pasa mientras la prueba falle, y falla
-// en cuanto scoring.js la cumpla. Al implementarlo, cambiar a `const prueba = test`.
-const prueba = test.fails;
+const prueba = test;
 
-const SCORING = "./scoring.js";
+const SCORING = "../src/scoring.js";
 const loadScoring = () => import(/* @vite-ignore */ SCORING);
 
 prueba("RF-03: un tetris en nivel 1 vale 800", async () => {
