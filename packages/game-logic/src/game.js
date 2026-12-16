@@ -338,6 +338,19 @@ export function step(state, actions) {
 }
 
 /**
+ * Posición donde caería la pieza activa con un hard drop (ghost piece).
+ * @param {GameState} state
+ * @returns {import("./srs.js").Piece|null} `null` si no hay pieza activa.
+ */
+export function ghostPiece(state) {
+  let ghost = state.piece;
+  while (ghost && fits(state.board, { ...ghost, y: ghost.y - 1 })) {
+    ghost = { ...ghost, y: ghost.y - 1 };
+  }
+  return ghost;
+}
+
+/**
  * Filtra las acciones de un tick que el jugador puede realizar, teniendo en cuenta
  * el efecto de las anteriores. El cliente la usa antes de `step` y de escribir el log.
  * @param {GameState} state

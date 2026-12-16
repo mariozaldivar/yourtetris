@@ -1,6 +1,12 @@
 export { PIECE_TYPES } from "./bag.js";
 export * from "./constants.js";
-export { createGame, createScenario, filterLegal, step } from "./game.js";
+export {
+  createGame,
+  createScenario,
+  filterLegal,
+  ghostPiece,
+  step,
+} from "./game.js";
 export { nextRandom } from "./prng.js";
 export * from "./protocol.js";
 export { replay } from "./replay.js";

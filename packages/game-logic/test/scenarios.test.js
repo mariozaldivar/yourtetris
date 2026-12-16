@@ -4,6 +4,7 @@ import {
   SPAWN_POSITIONS,
   createScenario,
   filterLegal,
+  ghostPiece,
   step,
 } from "../src/index.js";
 import { snapshot } from "../harness/snapshot.js";
@@ -81,6 +82,14 @@ describe("RF-03: movimiento y caída", () => {
   test("GL-E08: a nivel 20 llega al piso en un tick", () => {
     const state = step(createScenario({ piece: T, level: 20 }), []);
     expect(state.piece).toEqual(T_ON_FLOOR);
+  });
+});
+
+describe("RF-03: ghost piece", () => {
+  test("GL-E32: cae sobre las piezas fijadas y no sin pieza activa", () => {
+    const state = createScenario({ piece: T, cells: [[4, 6]] });
+    expect(ghostPiece(state)).toEqual({ ...T, y: 6 });
+    expect(ghostPiece({ ...state, piece: null })).toBeNull();
   });
 });
 

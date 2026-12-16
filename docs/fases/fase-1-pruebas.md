@@ -64,6 +64,7 @@ Coordenadas de `docs/srs-pruebas.md`: `x` de izquierda a derecha, `y` de abajo h
 | GL-E06 | Igual que GL-E05 con `softDropOn` | Baja 1 fila en 4 ticks (4 × 21840 > 65536) y suma 1 punto (D1) |
 | GL-E07 | Igual, con `softDropOff` antes de bajar | Vuelve a la gravedad normal, sin puntos |
 | GL-E08 | T a nivel 20, tablero vacío, 1 tick | Llega al piso en ese tick |
+| GL-E32 | T en (3, 19) con la celda (4, 6) ocupada | La ghost piece queda en (3, 6) |
 
 **Hold**
 

@@ -95,5 +95,6 @@ Inyectar una pieza que no está en el hold ni es la siguiente de la bolsa, o pre
 - `step(state, actions) → GameState`
 - `filterLegal(state, actions) → actions`: devuelve, en orden, las acciones del tick que son legales, teniendo en cuenta el efecto de las anteriores dentro del mismo tick.
 - `replay(seed, log, ticks) → ReplayResult` → `{ ok, score, lines, level, ticks, gameOver, reason? }`. Devuelve `ok: false` con `reason` `INVALID_LOG` o `ILLEGAL_ACTION` según las dos secciones anteriores.
+- `ghostPiece(state) → Piece | null`: dónde caería la pieza activa.
 - `createScenario({ seed, cells, piece, level, lines, hold, backToBack, combo }) → GameState`: estado a medida, solo para pruebas y depuración.
 - `scoreLock`, `lineClearScore`, `detectTSpin`, `nextRandom`, las constantes y las funciones de `docs/srs-pruebas.md`.
