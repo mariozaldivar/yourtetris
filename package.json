@@ -3,9 +3,14 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node --test"
+    "test": "vitest run"
   },
   "keywords": [],
   "type": "module",
-  "private": true
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "devDependencies": {
+    "fast-check": "^4.11.0",
+    "vitest": "^5.1.2"
+  }
 }
