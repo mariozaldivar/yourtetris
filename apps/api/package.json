@@ -3,7 +3,17 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "build": "node build.js"
+  },
   "dependencies": {
-    "@yourtetris/game-logic": "workspace:*"
+    "@aws-sdk/client-dynamodb": "^3.1190.0",
+    "@aws-sdk/lib-dynamodb": "^3.1190.0",
+    "@yourtetris/game-logic": "workspace:*",
+    "aws-jwt-verify": "^5.2.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
