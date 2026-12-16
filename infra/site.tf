@@ -50,28 +50,25 @@ resource "aws_cloudfront_function" "spa_rewrite" {
   code    = file("${path.module}/spa-rewrite.js")
 }
 
-resource "aws_cloudfront_response_headers_policy" "site" {
-  name = "yourtetris-site"
+resource "aws_cloudfront_function" "csp_header" {
+  name    = "yourtetris-csp-header"
+  runtime = "cloudfront-js-2.0"
+  publish = true
+  code    = replace(file("${path.module}/csp-header.js"), "__CSP__", trimspace(file("${path.module}/csp.txt")))
+}
 
-  security_headers_config {
-    content_security_policy {
-      content_security_policy = trimspace(file("${path.module}/csp.txt"))
-      override                = true
-    }
+# HSTS, X-Content-Type-Options, Referrer-Policy y X-Frame-Options.
+data "aws_cloudfront_response_headers_policy" "security" {
+  name = "Managed-SecurityHeadersPolicy"
+}
 
-    strict_transport_security {
-      access_control_max_age_sec = 31536000
-      override                   = true
-    }
+# Terraform la borraría antes de quitarla de la distribución y CloudFront lo rechaza:
+# sale del estado y se borra a mano. Este bloque se puede quitar después del deploy.
+removed {
+  from = aws_cloudfront_response_headers_policy.site
 
-    content_type_options {
-      override = true
-    }
-
-    referrer_policy {
-      referrer_policy = "strict-origin-when-cross-origin"
-      override        = true
-    }
+  lifecycle {
+    destroy = false
   }
 }
 
@@ -85,7 +82,7 @@ resource "aws_cloudfront_distribution" "site" {
   default_root_object = "index.html"
   http_version        = "http2and3"
   is_ipv6_enabled     = true
-  price_class         = "PriceClass_100"
+  web_acl_id          = aws_wafv2_web_acl.site.arn
 
   origin {
     origin_id                = "site"
@@ -100,11 +97,16 @@ resource "aws_cloudfront_distribution" "site" {
     cached_methods             = ["GET", "HEAD"]
     compress                   = true
     cache_policy_id            = data.aws_cloudfront_cache_policy.optimized.id
-    response_headers_policy_id = aws_cloudfront_response_headers_policy.site.id
+    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security.id
 
     function_association {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.spa_rewrite.arn
+    }
+
+    function_association {
+      event_type   = "viewer-response"
+      function_arn = aws_cloudfront_function.csp_header.arn
     }
   }
 

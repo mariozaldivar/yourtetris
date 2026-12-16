@@ -12,7 +12,7 @@ El objetivo es el juego completo en el navegador, en escritorio y móvil, public
 - `MockApi`: implementa todo el contrato de la API en el navegador. Genera semillas locales, guarda rankings en `localStorage`, simula una sesión de creador y puede inyectar fallos de red y códigos de error (por ejemplo con `?mock=offline` o `?mock=410`) para probar RF-09.
 - Un scoreboard de demostración accesible en `/s/demo`.
 - **Partidas jugadas a mano** (pendiente de la fase 2): Mario juega al menos 5 partidas largas, que se guardan en `fixtures/games/` con `origin: "manual"`. Sirven como pruebas de regresión y para evaluar si la gravedad, el lock delay, DAS y ARR se sienten bien. Se pueden grabar con `pnpm harness`.
-- Terraform (se suma a lo que ya hay en `infra/`): bucket S3 privado, CloudFront con Origin Access Control, la CloudFront Function que reescribe rutas de la SPA, la response headers policy (HSTS y CSP), y AWS Budgets. El rol de OIDC es el que `deploy.yml` ya recibe en `AWS_ROLE_ARN`.
+- Terraform (se suma a lo que ya hay en `infra/`): bucket S3 privado, CloudFront con Origin Access Control, la CloudFront Function que reescribe rutas de la SPA, los headers de seguridad (HSTS y CSP), el plan Free de CloudFront con su web ACL, y AWS Budgets. El rol de OIDC es el que `deploy.yml` ya recibe en `AWS_ROLE_ARN`.
 - Pipeline: deploy automático en cada merge a `main`, solo si la suite pasa.
 
 **Dominio:** el sitio usa el dominio por defecto de la distribución (`dxxxxxxxx.cloudfront.net`), que Terraform expone como output. Las callbacks de Cognito y del cliente OAuth de Google se construyen a partir de ese output.

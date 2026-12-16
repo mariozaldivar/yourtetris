@@ -70,6 +70,32 @@
       "Resource": "*"
     },
     {
+      "Sid": "Waf",
+      "Effect": "Allow",
+      "Action": [
+        "wafv2:CreateWebACL",
+        "wafv2:GetWebACL",
+        "wafv2:ListTagsForResource",
+        "wafv2:UpdateWebACL"
+      ],
+      "Resource": [
+        "arn:aws:wafv2:us-east-1:723054832376:global/webacl/yourtetris-site/*",
+        "arn:aws:wafv2:us-east-1:723054832376:global/managedruleset/*/*"
+      ]
+    },
+    {
+      "Sid": "FreePlan",
+      "Effect": "Allow",
+      "Action": [
+        "freetier:GetAccountPlanState",
+        "pricingplanmanager:CreateSubscription",
+        "pricingplanmanager:GetSubscription",
+        "pricingplanmanager:ListSubscriptions",
+        "shield:ListProtections"
+      ],
+      "Resource": "*"
+    },
+    {
       "Sid": "Budget",
       "Effect": "Allow",
       "Action": [

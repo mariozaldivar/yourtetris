@@ -17,8 +17,9 @@ La infraestructura se escribe de forma incremental: cada fase agrega a `infra/` 
   - `/api/scoreboards/*`: hacia API Gateway; cachea los `GET` según `Cache-Control` (15 s).
   - `/api/*`: hacia API Gateway, sin caché y reenviando el header `Authorization`.
   - `/*`: hacia S3. Una CloudFront Function reescribe a `/index.html` toda ruta sin extensión (`/s/<id>`, `/me`, `/auth/callback`), así los 404 reales de la API no se convierten en la SPA.
-  - Response headers policy con HSTS, CSP estricta (permitiendo el dominio de Cognito para el login), `X-Content-Type-Options` y `Referrer-Policy`.
-- **AWS WAF** sobre CloudFront: regla rate-based de 300 peticiones por IP cada 5 minutos para `/api/*`, y el grupo de reglas administrado común de AWS.
+  - Headers de seguridad: HSTS, `X-Content-Type-Options` y `Referrer-Policy` con la política administrada `SecurityHeadersPolicy`, y una CSP estricta (permitiendo el dominio de Cognito para el login) con una CloudFront Function.
+  - **Plan Free de CloudFront** ($0 al mes, sin cobro por excedente), en vez de pago por uso. Incluye 1 millón de peticiones y 100 GB al mes; si se superan de forma sostenida, AWS puede reducir el rendimiento. Admite como máximo 5 comportamientos y 5 reglas de WAF, y solo políticas administradas de caché, de origen y de headers. Exige un web ACL asociado.
+- **AWS WAF** sobre CloudFront: regla rate-based de 300 peticiones por IP cada 5 minutos para `/api/*`, y el grupo de reglas administrado común de AWS. Su costo está incluido en el plan Free. El grupo común ya está activo; la regla por IP llega con el backend. Ese grupo bloquea cuerpos de más de 8 KB, así que la ruta de entrega necesita una excepción.
 - **API Gateway HTTP API:** JWT authorizer de Cognito en `/api/me/*`. Throttling por ruta: `POST /games` 20 rps (burst 40), `POST /submit` 10 rps (burst 20), `GET /scoreboards/{sid}` 20 rps (burst 40) y `/api/me/*` 5 rps (burst 10).
 - **Lambdas** (Node.js, arm64):
 
@@ -32,7 +33,7 @@ La infraestructura se escribe de forma incremental: cada fase agrega a `infra/` 
 - **Concurrencia de Lambda:** la regla principal es que el diseño no aumente el costo. La concurrencia reservada no cuesta, y los valores de la tabla son el objetivo. Si la cuota de la cuenta no permite reservarlos, se despliega sin reserva y el techo lo ponen el límite de concurrencia de la cuenta y el throttling de API Gateway. No se usa concurrencia aprovisionada, que sí tiene costo.
 - **AWS Budgets:** alerta por correo al pasar de $1 de gasto real en el mes y al pronosticar más de $5.
 
-**Costo esperado:** S3, CloudFront, Lambda y DynamoDB se mantienen dentro de Always Free a esta escala. Cognito también: el nivel gratuito de los planes Lite y Essentials cubre 10,000 usuarios activos al mes con inicio de sesión social, y solo los creadores cuentan, porque los jugadores no inician sesión. El único costo fijo posible es WAF (ver Preguntas abiertas).
+**Costo esperado:** S3, CloudFront, Lambda y DynamoDB se mantienen dentro de Always Free a esta escala. Cognito también: el nivel gratuito de los planes Lite y Essentials cubre 10,000 usuarios activos al mes con inicio de sesión social, y solo los creadores cuentan, porque los jugadores no inician sesión. WAF está incluido en el plan Free de CloudFront.
 
 ## Pipeline de GitHub Actions
 
