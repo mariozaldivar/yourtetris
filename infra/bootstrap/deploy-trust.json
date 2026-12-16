@@ -1,0 +1,19 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "GitHubActionsProduction",
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::723054832376:oidc-provider/token.actions.githubusercontent.com"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+          "token.actions.githubusercontent.com:sub": "repo:mariozaldivar@239514956/yourtetris@1497351462:environment:production"
+        }
+      }
+    }
+  ]
+}

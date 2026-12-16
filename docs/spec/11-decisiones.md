@@ -1,0 +1,48 @@
+# Decisiones y preguntas abiertas
+
+## Decisiones tomadas por defecto
+
+Estas decisiones están fijadas para que el agente no se bloquee. Cualquiera se puede cambiar antes de empezar la fase que la usa.
+
+| Decisión | Valor por defecto | Alternativa |
+| --- | --- | --- |
+| Entradas por jugador en un ranking | Cada partida es una entrada; un nickname puede aparecer varias veces | Mostrar solo el mejor score por nickname |
+| Historial de jugadores anónimos | Solo local, en `localStorage` del navegador | Ninguna; no hay cuentas de jugador |
+| Rotar el enlace de un scoreboard | No existe; el creador borra y crea otro | Endpoint para regenerar el UUID conservando el ranking |
+| Límite de scoreboards por creador | 20 activos | Otro valor |
+| Modo práctica sin scoreboard | No existe; siempre se juega desde un enlace | Modo libre sin entrega |
+| Caducidad de una partida | 24 horas | Otro valor en `expiresAt` |
+| Tolerancia de la regla de aceleración | 2% + 2 s | Ajustar con datos reales de producción |
+| Entrega de partidas a medias | El cliente no las envía y el servidor las rechaza (`NOT_GAME_OVER`) | Permitir abandonar y registrar el score parcial |
+| Logs de partidas | No se guardan tras validar | Guardarlos comprimidos en S3 para análisis futuro |
+| PRNG | mulberry32 | Cualquier PRNG entero de 32 bits documentado |
+| PITR de DynamoDB | Desactivado (tiene costo) | Activarlo si los rankings se vuelven valiosos |
+| Dominio | El dominio por defecto de CloudFront; Terraform no gestiona DNS. Mario vinculará más adelante un subdominio de mariozaldivar.com desde Cloudflare. | Dominio propio en Terraform: alternate domain name y certificado ACM (us-east-1) en CloudFront, más el CNAME con el provider de Cloudflare |
+| Entornos y deploy | Un solo entorno; cada merge a `main` despliega directamente si la suite pasa | Entornos `dev` y `prod` con promoción manual |
+| Nombres y etiquetas de recursos | Los que define `infra/` | Convención fijada en la especificación |
+| Tick final | El cliente envía `ticks` y el re-juego exige que el game over ocurra exactamente ahí | Simular sin límite tras la última acción, que haría inalcanzable `NOT_GAME_OVER` |
+| Acciones ilegales en el motor | `filterLegal` en `game-logic`, compartida por el cliente y `replay()` | Que cada lado implemente su propia comprobación |
+| Cuerpo de la entrega | Esquema estricto: los campos adicionales se rechazan | Ignorar los campos adicionales |
+| Concurrencia de Lambda | Reservada si la cuota de la cuenta lo permite, siempre sin costo | Concurrencia aprovisionada (tiene costo) |
+| Reglas D1 a D7 del motor (gravedad, T-spin mini, combo, back-to-back, nivel y lock delay) | Las recomendadas en `docs/fases/fase-1-pruebas.md`, descritas en `03-game-logic.md`. Adoptadas al cerrar la fase 2 | Cambiarlas antes de publicar; después invalidarían los scores guardados |
+| Lock delay al caer | Solo lo reinicia una fila nueva para esa pieza | Reiniciarlo en cada caída, que permitiría alargar la partida sin fin subiendo la pieza con kicks |
+| Pruebas con entradas aleatorias | No se usan: cada prueba compara con una salida fija | Propiedades con fast-check |
+| Letras del nickname (D8) | Cualquier letra o número Unicode, con acentos y ñ; sin emojis. El cliente lo normaliza a NFC | Solo ASCII |
+| Repetición de teclas | DAS de 10 ticks (167 ms) y ARR de 2 ticks (33 ms), ajustables | Otros valores; afectan solo al cliente |
+| Gesto de bajar | Si se desliza a 1 px/ms o más dentro de los primeros 150 ms es hard drop, aunque empiece lento; después es soft drop | Decidir solo con los primeros 10 px |
+| Pieza fantasma | Se muestra dónde caería la pieza | No mostrarla |
+| Fallos simulados | `?mock=<fallo>` afecta a la entrega y `?mock=<método>:<fallo>` a otro método; desaparecen con `MockApi` en la fase 4 | Ninguna |
+| Firma de la partida | El botón de enviar se activa 600 ms después del game over, para que las teclas de juego no envíen el formulario | Activarlo de inmediato |
+| Assets de versiones anteriores | Se conservan en S3: una pestaña abierta durante un deploy todavía los puede pedir | Borrarlos en cada deploy |
+| Correo de AWS Budgets | Secreto `BUDGET_EMAIL` del environment `production`; sin él, el deploy falla | Escribirlo en el repositorio, que es público |
+| Rol del deploy | Se crea a mano con las políticas de `infra/bootstrap/`; cada fase agrega ahí los permisos que necesita. No puede borrar el bucket ni la distribución | Gestionarlo con el mismo Terraform, que le permitiría ampliar sus propios permisos |
+| CSP | Un solo archivo, `infra/csp.txt`, que usan CloudFront y el servidor de los e2e | Duplicarla |
+
+## Preguntas abiertas
+
+- [ ] **Costo de WAF:** confirmar si la distribución usa un plan de CloudFront que incluye WAF sin costo. Si no, WAF tiene un costo mensual fijo que rompe RNF-01; en ese caso se quita y la protección queda en throttling y concurrencia reservada.
+- [ ] **Moderación de nicknames y nombres de scoreboards:** ¿se filtra lenguaje ofensivo o basta con que el creador quite entradas?
+
+## Regla para el agente
+
+Si algo no está cubierto por este documento y la decisión afecta el protocolo, el modelo de datos, la seguridad o el costo, el agente pregunta antes de implementar. Para cualquier otra cosa, decide, lo documenta en el PR y sigue.

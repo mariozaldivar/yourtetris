@@ -1,0 +1,529 @@
+:root {
+  color-scheme: dark;
+  --background: #10141a;
+  --surface: #1a202a;
+  --border: #333d4b;
+  --text: #eef1f5;
+  --muted: #a9b3c1;
+  --accent: #f0cf45;
+  --danger: #ff8b8f;
+  --gap: 0.75rem;
+  font-family: system-ui, sans-serif;
+  line-height: 1.45;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: var(--accent);
+}
+
+button,
+.button,
+input {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit; /* 16 px o más: iOS no hace zoom al enfocar. */
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #1b1a10;
+  font-weight: 600;
+}
+
+.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.field-error {
+  color: var(--danger);
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.empty,
+.notice,
+.hint {
+  color: var(--muted);
+}
+
+.notice {
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+}
+
+/* Pantalla de juego */
+
+.play {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template:
+    "bar bar bar" auto
+    "hold stats queue" auto
+    "stage stage stage" minmax(0, 1fr) / auto 1fr auto;
+  gap: 0.5rem;
+  padding: max(0.5rem, env(safe-area-inset-top))
+    max(0.5rem, env(safe-area-inset-right))
+    max(0.5rem, env(safe-area-inset-bottom))
+    max(0.5rem, env(safe-area-inset-left));
+  overflow: hidden;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bar h1 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.05rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar button {
+  padding-inline: 0.7rem;
+  font-size: 0.9rem;
+}
+
+.hold {
+  grid-area: hold;
+}
+
+.queue {
+  grid-area: queue;
+}
+
+.hold h2,
+.queue h2,
+.stats dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.hold canvas,
+.queue canvas {
+  display: block;
+}
+
+.previews {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.stats {
+  grid-area: stats;
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.stats dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.stage {
+  grid-area: stage;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  touch-action: none;
+}
+
+.board {
+  position: absolute;
+}
+
+.overlay {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+  width: min(19rem, 100%);
+  max-height: 100%;
+  padding: 1.25rem;
+  overflow: auto;
+  border-radius: 8px;
+  background: rgb(16 20 26 / 0.92);
+  text-align: center;
+  touch-action: manipulation;
+}
+
+.overlay form {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.overlay input {
+  width: 100%;
+  text-align: center;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Con la partida lista, toda la zona de juego es el botón de empezar. */
+.overlay:is([data-phase="ready"], [data-phase="loading"]) {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  width: auto;
+  background: none;
+}
+
+.start {
+  border: 0;
+  background: var(--accent);
+  color: #1b1a10;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.start::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.overlay .hint {
+  max-width: 16rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  background: rgb(16 20 26 / 0.85);
+}
+
+.final-score {
+  font-size: 2.25rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.toast {
+  position: absolute;
+  right: 1rem;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  left: 1rem;
+  z-index: 2;
+  justify-self: center;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.touch-only {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .touch-only {
+    display: revert;
+  }
+
+  .keyboard-only {
+    display: none;
+  }
+}
+
+/* En pantallas angostas, la cola cabe con las piezas a menor escala. */
+@media (max-width: 34rem) {
+  .previews {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+  }
+
+  .hold canvas,
+  .queue canvas {
+    zoom: 0.75;
+  }
+
+  .stats {
+    flex-direction: column;
+    gap: 0;
+    width: 7rem;
+    justify-self: center;
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+
+  .stats div {
+    display: flex;
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 48rem), (orientation: landscape) {
+  .play {
+    grid-template:
+      "bar bar bar" auto
+      "hold stage queue" auto
+      "stats stage queue" minmax(0, 1fr) / 1fr minmax(16rem, min(50vw, 46vh))
+      1fr;
+    column-gap: 1.5rem;
+  }
+
+  .hold,
+  .stats {
+    justify-self: end;
+  }
+
+  .stats {
+    flex-flow: column;
+    justify-content: start;
+    text-align: end;
+  }
+
+  .stats dd {
+    font-size: 1.5rem;
+  }
+
+  .previews {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .hold canvas,
+  .queue canvas {
+    margin-top: 0.5rem;
+    zoom: 1;
+  }
+}
+
+/* Páginas y diálogos */
+
+.page {
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: max(2rem, env(safe-area-inset-top)) 1rem
+    max(2rem, env(safe-area-inset-bottom));
+}
+
+.page > button,
+.page > a {
+  justify-self: start;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap);
+}
+
+.page-header h1 {
+  flex: 1 1 auto;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.create {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+}
+
+.create label {
+  grid-column: 1 / -1;
+}
+
+.create input {
+  min-width: 0;
+}
+
+.scoreboards {
+  display: grid;
+  gap: 1rem;
+}
+
+.scoreboards > li:not(.empty) {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.recent {
+  display: grid;
+  gap: 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+dialog {
+  width: min(36rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: 1rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background);
+  color: var(--text);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+dialog h3 {
+  margin: 1.25rem 0 0.5rem;
+}
+
+dialog form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.dialog-header h2 {
+  min-width: 0;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.45rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  white-space: nowrap;
+}
+
+th {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.number {
+  text-align: end;
+}
+
+.own {
+  background: rgb(240 207 69 / 0.14);
+}
+
+.keys li,
+.slider {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  margin-bottom: 0.5rem;
+}
+
+.keys span,
+.slider span {
+  flex: 1;
+}
+
+.slider input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+}
+
+.slider output {
+  min-width: 4rem;
+  text-align: end;
+}
+
+.gestures {
+  display: grid;
+  gap: 0.35rem;
+}
