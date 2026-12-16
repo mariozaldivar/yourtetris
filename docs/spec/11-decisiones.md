@@ -27,6 +27,7 @@ Estas decisiones están fijadas para que el agente no se bloquee. Cualquiera se 
 | Reglas D1 a D7 del motor (gravedad, T-spin mini, combo, back-to-back, nivel y lock delay) | Las recomendadas en `docs/fases/fase-1-pruebas.md`, descritas en `03-game-logic.md`. Adoptadas al cerrar la fase 2 | Cambiarlas antes de publicar; después invalidarían los scores guardados |
 | Lock delay al caer | Solo lo reinicia una fila nueva para esa pieza | Reiniciarlo en cada caída, que permitiría alargar la partida sin fin subiendo la pieza con kicks |
 | Pruebas con entradas aleatorias | No se usan: cada prueba compara con una salida fija | Propiedades con fast-check |
+| Grabar partidas manuales | En el juego real con `pnpm dev`: al terminar, un botón la guarda en `fixtures/games/`. No existe en el build | Solo el harness, que muestra el tablero como texto |
 | Letras del nickname (D8) | Cualquier letra o número Unicode, con acentos y ñ; sin emojis. El cliente lo normaliza a NFC | Solo ASCII |
 | Repetición de teclas | DAS de 10 ticks (167 ms) y ARR de 2 ticks (33 ms), ajustables | Otros valores; afectan solo al cliente |
 | Gesto de bajar | Si se desliza a 1 px/ms o más dentro de los primeros 150 ms es hard drop, aunque empiece lento; después es soft drop | Decidir solo con los primeros 10 px |
@@ -38,10 +39,18 @@ Estas decisiones están fijadas para que el agente no se bloquee. Cualquiera se 
 | Rol del deploy | Se crea a mano con las políticas de `infra/bootstrap/`; cada fase agrega ahí los permisos que necesita. No puede borrar el bucket ni la distribución | Gestionarlo con el mismo Terraform, que le permitiría ampliar sus propios permisos |
 | CSP | Un solo archivo, `infra/csp.txt`, que usan una CloudFront Function y el servidor de los e2e | Una política de headers propia, que el plan Free no admite |
 | Precio de CloudFront | Plan Free, gestionado con Terraform. El rol del deploy no puede aprobar ni cambiar a un plan de pago | Pago por uso, que cobra los excedentes |
+| Caché del ranking | 15 s en CloudFront (`s-maxage`) y ninguno en el navegador, con `CachingOptimized` | `UseOriginCacheControlHeaders`, que reenvía `Host` y API Gateway lo rechaza |
+| Excepción de WAF para la entrega | La regla de cuerpos de más de 8 KB solo cuenta, en todas las rutas; la API limita cada cuerpo | Una regla aparte que bloquee las demás rutas |
+| Reserva de concurrencia | Terraform lee la cuota de la cuenta y reserva solo si alcanza | Una variable que hay que mantener a mano |
+| Permisos de las Lambdas | Sus roles llevan un límite creado a mano, sin el cual el rol del deploy no los puede crear | Dejar que el deploy cree cualquier rol, con lo que ampliaría sus permisos |
+| Alarma de errores 5xx | Avisa por correo con SNS, al mismo correo del presupuesto | Alarma sin aviso |
+| Demo en producción | No existe: sin `MockApi`, `/s/demo` da «Scoreboard no encontrado» y el inicio no la enlaza | Un scoreboard de demostración con un enlace fijo |
+| API en desarrollo | `pnpm dev` usa `MockApi`; los e2e usan la API real con DynamoDB Local (necesita Java 17) y un sustituto de Cognito | Docker |
 
 ## Preguntas abiertas
 
 - [x] **Costo de WAF:** resuelto. La distribución usa el plan Free de CloudFront, que incluye WAF.
+- [ ] **Partidas manuales pendientes de la fase 3:** hay 2 de las 5 y son cortas. Mario decidió seguir con la fase 4 y grabar el resto después.
 - [ ] **Moderación de nicknames y nombres de scoreboards:** ¿se filtra lenguaje ofensivo o basta con que el creador quite entradas?
 
 ## Regla para el agente

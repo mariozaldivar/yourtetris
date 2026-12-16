@@ -1,3 +1,6 @@
 packages:
   - packages/*
   - apps/*
+# El binario de esbuild llega como dependencia opcional: su script no hace falta.
+allowBuilds:
+  esbuild: false

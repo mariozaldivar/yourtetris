@@ -62,18 +62,26 @@ data "aws_cloudfront_response_headers_policy" "security" {
   name = "Managed-SecurityHeadersPolicy"
 }
 
-# Terraform la borraría antes de quitarla de la distribución y CloudFront lo rechaza:
-# sale del estado y se borra a mano. Este bloque se puede quitar después del deploy.
-removed {
-  from = aws_cloudfront_response_headers_policy.site
-
-  lifecycle {
-    destroy = false
-  }
-}
-
 data "aws_cloudfront_cache_policy" "optimized" {
   name = "Managed-CachingOptimized"
+}
+
+data "aws_cloudfront_cache_policy" "disabled" {
+  name = "Managed-CachingDisabled"
+}
+
+# Reenvía también Authorization. API Gateway rechaza el Host del visitante.
+data "aws_cloudfront_origin_request_policy" "api" {
+  name = "Managed-AllViewerExceptHostHeader"
+}
+
+locals {
+  # En orden: gana el primer patrón que coincide. `optimized` respeta el Cache-Control
+  # de la API y no pone Host en la llave, como sí hace UseOriginCacheControlHeaders.
+  api_behaviors = [
+    { path = "/api/scoreboards/*", cache_policy = data.aws_cloudfront_cache_policy.optimized.id },
+    { path = "/api/*", cache_policy = data.aws_cloudfront_cache_policy.disabled.id },
+  ]
 }
 
 resource "aws_cloudfront_distribution" "site" {
@@ -88,6 +96,34 @@ resource "aws_cloudfront_distribution" "site" {
     origin_id                = "site"
     domain_name              = aws_s3_bucket.site.bucket_regional_domain_name
     origin_access_control_id = aws_cloudfront_origin_access_control.site.id
+  }
+
+  origin {
+    origin_id   = "api"
+    domain_name = trimprefix(aws_apigatewayv2_api.main.api_endpoint, "https://")
+
+    custom_origin_config {
+      http_port              = 80
+      https_port             = 443
+      origin_protocol_policy = "https-only"
+      origin_ssl_protocols   = ["TLSv1.2"]
+    }
+  }
+
+  dynamic "ordered_cache_behavior" {
+    for_each = local.api_behaviors
+
+    content {
+      path_pattern               = ordered_cache_behavior.value.path
+      target_origin_id           = "api"
+      viewer_protocol_policy     = "https-only"
+      allowed_methods            = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+      cached_methods             = ["GET", "HEAD"]
+      compress                   = true
+      cache_policy_id            = ordered_cache_behavior.value.cache_policy
+      origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.api.id
+      response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security.id
+    }
   }
 
   default_cache_behavior {

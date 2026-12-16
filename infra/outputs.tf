@@ -1,5 +1,5 @@
 output "site_url" {
-  value = "https://${aws_cloudfront_distribution.site.domain_name}"
+  value = local.site_url
 }
 
 output "site_bucket" {
@@ -8,4 +8,12 @@ output "site_bucket" {
 
 output "distribution_id" {
   value = aws_cloudfront_distribution.site.id
+}
+
+output "auth_url" {
+  value = local.auth_url
+}
+
+output "auth_client_id" {
+  value = aws_cognito_user_pool_client.web.id
 }

@@ -1,4 +1,4 @@
-// Flujo del creador contra MockApi. El login real con Google llega en la fase 4.
+// Flujo del creador contra MockApi. Con la API real: backend.spec.js.
 import { expect, test } from "@playwright/test";
 import { WEB, dropUntilGameOver, sign, start, watchErrors } from "./support.js";
 
@@ -84,7 +84,3 @@ test("E2E-03, E2E-05, CA-03, CA-05: administrar el ranking y ver el historial", 
     page.getByRole("heading", { name: "Scoreboard no encontrado" }),
   ).toBeVisible();
 });
-
-// Necesitan el backend: se activan en la fase 4.
-test.fixme("E2E-04, CA-04: otro usuario no puede ver ni tocar un scoreboard ajeno", () => {});
-test.fixme("E2E-07, CA-07, RNF-07: un score alterado en la página no cambia el guardado", () => {});
