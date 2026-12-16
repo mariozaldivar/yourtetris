@@ -1,6 +1,6 @@
 # Preparación manual de AWS
 
-Lo que Terraform no gestiona. Se hace una sola vez, con un perfil de administrador y en `us-east-2`, **antes** del merge que lo necesita.
+Lo que Terraform no gestiona. Se hace una sola vez, con un perfil de administrador (aquí, `Mario-Proyectos`) y en `us-east-2`, **antes** del merge que lo necesita.
 
 ## Rol del deploy (fase 3)
 
@@ -12,14 +12,14 @@ Lo que Terraform no gestiona. Se hace una sola vez, con un perfil de administrad
 
    ```sh
    aws iam create-policy --policy-name yourtetris-lambda-boundary \
-     --policy-document file://infra/bootstrap/lambda-boundary.json
+     --policy-document file://infra/bootstrap/lambda-boundary.json --profile Mario-Proyectos
    ```
 
-2. **Permisos nuevos del rol del deploy.** Cambia `<ROL>` por el nombre del rol que está en la variable `AWS_ROLE_ARN` de GitHub.
+2. **Permisos nuevos del rol del deploy.**
 
    ```sh
-   aws iam put-role-policy --role-name <ROL> --policy-name deploy-api \
-     --policy-document file://infra/bootstrap/deploy-permissions-api.json
+   aws iam put-role-policy --role-name yourtetris-deploy --policy-name deploy-api \
+     --policy-document file://infra/bootstrap/deploy-permissions-api.json --profile Mario-Proyectos
    ```
 
 3. **Cliente OAuth de Google.** En [Google Cloud Console](https://console.cloud.google.com/auth/clients), crea un cliente de tipo «Aplicación web»:
@@ -32,9 +32,9 @@ Lo que Terraform no gestiona. Se hace una sola vez, con un perfil de administrad
 
    ```sh
    aws ssm put-parameter --region us-east-2 --type String \
-     --name /yourtetris/google/client-id --value "<CLIENT_ID>"
+     --name /yourtetris/google/client-id --value "<CLIENT_ID>" --profile Mario-Proyectos
    bash -c 'read -rsp "Secreto: " SECRET && aws ssm put-parameter --region us-east-2 \
-     --type SecureString --name /yourtetris/google/client-secret --value "$SECRET"'
+     --type SecureString --name /yourtetris/google/client-secret --value "$SECRET" --profile Mario-Proyectos'
    ```
 
 Después del primer deploy, confirma la suscripción a las alertas en el correo que envía AWS.

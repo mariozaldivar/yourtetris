@@ -41,7 +41,8 @@ resource "aws_wafv2_web_acl" "site" {
     }
   }
 
-  # 300 peticiones por IP cada 5 minutos.
+  # 300 peticiones por IP cada 5 minutos, en todo el sitio: el plan Free no admite
+  # limitar la regla a /api/*.
   rule {
     name     = "api-rate"
     priority = 1
@@ -55,22 +56,6 @@ resource "aws_wafv2_web_acl" "site" {
         limit                 = 300
         evaluation_window_sec = 300
         aggregate_key_type    = "IP"
-
-        scope_down_statement {
-          byte_match_statement {
-            positional_constraint = "STARTS_WITH"
-            search_string         = "/api/"
-
-            field_to_match {
-              uri_path {}
-            }
-
-            text_transformation {
-              priority = 0
-              type     = "NONE"
-            }
-          }
-        }
       }
     }
 
