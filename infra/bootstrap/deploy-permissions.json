@@ -88,6 +88,7 @@
       "Sid": "FreePlan",
       "Effect": "Allow",
       "Action": [
+        "cloudwatch:GetMetricData",
         "freetier:GetAccountPlanState",
         "pricingplanmanager:CreateSubscription",
         "pricingplanmanager:GetSubscription",
