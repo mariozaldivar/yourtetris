@@ -1,8 +1,10 @@
-import { DEMO_ID } from "../api/mock.js";
 import { h } from "./dom.js";
 
-/** @param {HTMLElement} root */
-export function mountHome(root) {
+/**
+ * @param {HTMLElement} root
+ * @param {{ api: import("../api/index.js").ApiClient }} context
+ */
+export function mountHome(root, { api }) {
   root.replaceChildren(
     h(
       "main",
@@ -17,7 +19,12 @@ export function mountHome(root) {
         "p",
         { class: "actions" },
         h("a", { class: "button primary", href: "/me" }, "Crear un scoreboard"),
-        h("a", { class: "button", href: `/s/${DEMO_ID}` }, "Jugar la demo"),
+        api.demoId &&
+          h(
+            "a",
+            { class: "button", href: `/s/${api.demoId}` },
+            "Jugar la demo",
+          ),
       ),
     ),
   );

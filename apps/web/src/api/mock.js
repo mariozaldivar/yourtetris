@@ -50,7 +50,7 @@ const REASON_BY_STATUS = {
 
 /**
  * API simulada: cumple el contrato de docs/spec/05-api.md en el navegador, con los
- * datos en `localStorage`. La fase 4 la reemplaza por la API real.
+ * datos en `localStorage`. Solo se usa en desarrollo y en pruebas.
  * @param {object} options
  * @param {ReturnType<import("../storage.js").createStore>} options.store
  * @param {() => number} [options.now] Hora en ms.
@@ -333,12 +333,16 @@ export function createMockApi({
     ...withFaults,
     /** @returns {Promise<{ userId: string, name: string } | null>} */
     getUser: async () => load().user,
-    /** Sesión simulada: la fase 4 la reemplaza por el login con Google. */
+    /** Sesión simulada, sin Google. */
     async signIn() {
       save({ ...load(), user: DEMO_USER });
     },
     async signOut() {
       save({ ...load(), user: null });
     },
+    signInLabel: "Entrar con la sesión de prueba",
+    notice:
+      "Versión de prueba: los rankings se guardan solo en este navegador.",
+    demoId: DEMO_ID,
   };
 }

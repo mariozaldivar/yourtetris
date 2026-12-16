@@ -15,7 +15,15 @@ const noImportsFrom = (regex, message) => [
 ];
 
 export default [
-  { ignores: ["**/node_modules/", "**/dist/", "coverage/", "**/.terraform/"] },
+  {
+    ignores: [
+      "**/node_modules/",
+      "**/dist/",
+      "**/dist-*/",
+      "coverage/",
+      "**/.terraform/",
+    ],
+  },
   js.configs.recommended,
   {
     languageOptions: { ecmaVersion: "latest", sourceType: "module" },

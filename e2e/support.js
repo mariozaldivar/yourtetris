@@ -1,7 +1,10 @@
 import { expect } from "@playwright/test";
 
-/** Servidor del build de la web (ver playwright.config.js). */
+/** Build de la web con MockApi (ver playwright.config.js). */
 export const WEB = "http://localhost:4174";
+
+/** Build de la web con la API completa en local (ver server.js). */
+export const BACKEND = "http://localhost:4175";
 
 /** Desliza un dedo sobre el tablero, de `from` a `from + [dx, dy]`, en `ms`. */
 export async function swipe(page, [dx, dy], ms = 0) {

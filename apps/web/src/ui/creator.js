@@ -1,7 +1,7 @@
 import { LIMITS } from "@yourtetris/game-logic/protocol";
 import { formatDate, formatNumber, h, openDialog } from "./dom.js";
 import { errorMessage } from "./messages.js";
-import { MOCK_NOTICE, rankingTable } from "./ranking.js";
+import { rankingTable } from "./ranking.js";
 
 const button = (label, onclick, props) =>
   h("button", { type: "button", onclick, ...props }, label);
@@ -213,7 +213,7 @@ export async function mountCreator(root, { api }) {
     h("h1", null, "Tus scoreboards"),
     h("p", null, "Inicia sesión para crear y administrar scoreboards."),
     button(
-      "Entrar con la sesión de prueba",
+      api.signInLabel,
       ({ currentTarget }) =>
         run(currentTarget, async () => {
           await api.signIn();
@@ -222,7 +222,7 @@ export async function mountCreator(root, { api }) {
       { class: "primary" },
     ),
     status,
-    h("p", { class: "notice" }, MOCK_NOTICE),
+    api.notice && h("p", { class: "notice" }, api.notice),
   ];
 
   const signedIn = (user) => {
@@ -260,7 +260,7 @@ export async function mountCreator(root, { api }) {
       list,
       h("h2", null, "Tu historial"),
       games,
-      h("p", { class: "notice" }, MOCK_NOTICE),
+      api.notice && h("p", { class: "notice" }, api.notice),
     ];
   };
 

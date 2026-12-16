@@ -1,10 +1,6 @@
 import { formatDate, formatNumber, h, openDialog } from "./dom.js";
 import { errorMessage } from "./messages.js";
 
-/** Aviso mientras los rankings vienen de `MockApi`. */
-export const MOCK_NOTICE =
-  "Versión de prueba: los rankings se guardan solo en este navegador.";
-
 /**
  * Tabla de un ranking.
  * @param {import("@yourtetris/game-logic").RankingEntry[]} entries
@@ -86,7 +82,7 @@ export async function openRanking({ api, history, scoreboardId }) {
             ),
           ),
         ),
-    h("p", { class: "notice" }, MOCK_NOTICE),
+    api.notice && h("p", { class: "notice" }, api.notice),
   );
   try {
     const { entries } = await api.getScoreboard(scoreboardId);
