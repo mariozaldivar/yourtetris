@@ -186,6 +186,36 @@ export function mountPlay(root, { api, store, scoreboardId }) {
     ];
   };
 
+  // Solo en `pnpm dev`: guarda la partida en fixtures/games/ (ver save-fixture.js).
+  const saveFixtureButton = () => {
+    const { seed } = session;
+    const { ticks, log } = session.result();
+    const button = h(
+      "button",
+      {
+        type: "button",
+        onclick: async () => {
+          button.disabled = true;
+          try {
+            const response = await fetch("/__fixture", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ seed, ticks, log }),
+            });
+            const { name, error } = await response.json();
+            if (!response.ok) throw new Error(error);
+            button.textContent = `Guardada: ${name}`;
+          } catch (error) {
+            button.disabled = false;
+            button.textContent = `No se guardó (${error.message}). Reintentar`;
+          }
+        },
+      },
+      "Guardar en fixtures",
+    );
+    return button;
+  };
+
   const signForm = () => {
     const { score: points } = session.state;
     const message = h("p", { class: "field-error", role: "alert" });
@@ -241,6 +271,7 @@ export function mountPlay(root, { api, store, scoreboardId }) {
         { type: "button", onclick: () => session.prepare() },
         "Descartar partida",
       ),
+      ...(import.meta.env.DEV ? [saveFixtureButton()] : []),
     ];
   };
 

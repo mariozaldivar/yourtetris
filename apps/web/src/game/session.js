@@ -80,6 +80,10 @@ export function createSession({
     get error() {
       return error;
     },
+    /** Semilla de la partida, o `null` si aún no llega. */
+    get seed() {
+      return game?.seed ?? null;
+    },
 
     /** Pide una partida nueva y descarta la actual. */
     prepare,

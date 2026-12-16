@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
+import { saveFixture } from "./save-fixture.js";
 
 // La misma CSP que sirve CloudFront, para detectar violaciones antes del deploy.
 const csp = readFileSync(
@@ -8,6 +9,7 @@ const csp = readFileSync(
 ).trim();
 
 export default defineConfig({
+  plugins: [saveFixture()],
   build: {
     target: "es2022",
     assetsInlineLimit: 0,

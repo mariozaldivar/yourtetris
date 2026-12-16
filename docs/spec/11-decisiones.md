@@ -27,6 +27,7 @@ Estas decisiones están fijadas para que el agente no se bloquee. Cualquiera se 
 | Reglas D1 a D7 del motor (gravedad, T-spin mini, combo, back-to-back, nivel y lock delay) | Las recomendadas en `docs/fases/fase-1-pruebas.md`, descritas en `03-game-logic.md`. Adoptadas al cerrar la fase 2 | Cambiarlas antes de publicar; después invalidarían los scores guardados |
 | Lock delay al caer | Solo lo reinicia una fila nueva para esa pieza | Reiniciarlo en cada caída, que permitiría alargar la partida sin fin subiendo la pieza con kicks |
 | Pruebas con entradas aleatorias | No se usan: cada prueba compara con una salida fija | Propiedades con fast-check |
+| Grabar partidas manuales | En el juego real con `pnpm dev`: al terminar, un botón la guarda en `fixtures/games/`. No existe en el build | Solo el harness, que muestra el tablero como texto |
 | Letras del nickname (D8) | Cualquier letra o número Unicode, con acentos y ñ; sin emojis. El cliente lo normaliza a NFC | Solo ASCII |
 | Repetición de teclas | DAS de 10 ticks (167 ms) y ARR de 2 ticks (33 ms), ajustables | Otros valores; afectan solo al cliente |
 | Gesto de bajar | Si se desliza a 1 px/ms o más dentro de los primeros 150 ms es hard drop, aunque empiece lento; después es soft drop | Decidir solo con los primeros 10 px |
@@ -42,6 +43,7 @@ Estas decisiones están fijadas para que el agente no se bloquee. Cualquiera se 
 ## Preguntas abiertas
 
 - [x] **Costo de WAF:** resuelto. La distribución usa el plan Free de CloudFront, que incluye WAF.
+- [ ] **Partidas manuales pendientes de la fase 3:** hay 2 de las 5 y son cortas. Mario decidió seguir con la fase 4 y grabar el resto después.
 - [ ] **Moderación de nicknames y nombres de scoreboards:** ¿se filtra lenguaje ofensivo o basta con que el creador quite entradas?
 
 ## Regla para el agente
