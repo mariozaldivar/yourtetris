@@ -161,6 +161,7 @@
         "cloudfront:ListOriginRequestPolicies",
         "cloudwatch:DescribeAlarms",
         "logs:DescribeLogGroups",
+        "servicequotas:GetAWSDefaultServiceQuota",
         "servicequotas:GetServiceQuota"
       ],
       "Resource": "*"
