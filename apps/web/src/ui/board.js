@@ -6,50 +6,27 @@ import {
   ghostPiece,
   pieceCells,
 } from "@yourtetris/game-logic";
+import { fillBlock, resizeCanvas } from "./canvas.js";
+import { PIECE_COLORS } from "./colors.js";
 
 // Filas del buffer que se ven sobre el tablero: las piezas aparecen ahí.
 const BUFFER_ROWS = 2;
 const ROWS = VISIBLE_HEIGHT + BUFFER_ROWS;
-const GRID_COLOR = "#222a35";
-const WELL_COLOR = "#171c24";
-
-const COLORS = {
-  I: "#45c4e6",
-  J: "#5b80f0",
-  L: "#f09a3e",
-  O: "#f0cf45",
-  S: "#5fcb63",
-  T: "#b565e8",
-  Z: "#ec5a5f",
-};
-
-function resizeCanvas(canvas, width, height) {
-  const ratio = window.devicePixelRatio || 1;
-  canvas.width = Math.round(width * ratio);
-  canvas.height = Math.round(height * ratio);
-  canvas.style.width = `${width}px`;
-  canvas.style.height = `${height}px`;
-  const context = canvas.getContext("2d");
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  return context;
-}
-
-function fillCell(context, x, y, size, color) {
-  context.fillStyle = color;
-  context.fillRect(x + 1, y + 1, size - 2, size - 2);
-  context.fillStyle = "rgb(255 255 255 / 0.22)";
-  context.fillRect(x + 1, y + 1, size - 2, Math.max(2, size / 8));
-}
+const WELL_COLOR = "#ffffff";
+const GRID_COLOR = "#eceef1";
 
 /**
  * Dibuja el tablero en un canvas que se ajusta a su contenedor.
  * @param {HTMLCanvasElement} canvas
  * @param {HTMLElement} container
+ * @param {(size: { cell: number, width: number, height: number }) => void} [onResize]
  */
-export function createBoardView(canvas, container) {
+export function createBoardView(canvas, container, onResize = () => {}) {
   let context = null;
   let cell = 0;
   let drawn = null;
+
+  const toY = (y) => (ROWS - 1 - y) * cell;
 
   const draw = (state, hidden = false) => {
     if (!context) return;
@@ -59,39 +36,35 @@ export function createBoardView(canvas, container) {
     const height = VISIBLE_HEIGHT * cell;
     context.clearRect(0, 0, width, top + height);
     context.fillStyle = WELL_COLOR;
-    context.fillRect(0, top, width, height);
+    context.beginPath();
+    context.roundRect(0, top, width, height, cell * 0.25);
+    context.fill();
     context.fillStyle = GRID_COLOR;
     for (let x = 1; x < BOARD_WIDTH; x++) {
       context.fillRect(x * cell, top, 1, height);
     }
-    for (let y = 0; y < VISIBLE_HEIGHT; y++) {
+    for (let y = 1; y < VISIBLE_HEIGHT; y++) {
       context.fillRect(0, top + y * cell, width, 1);
     }
     if (!state || hidden) return;
 
-    const toY = (y) => (ROWS - 1 - y) * cell;
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < BOARD_WIDTH; x++) {
         const value = state.board[y * BOARD_WIDTH + x];
         if (value === 0) continue;
-        fillCell(
-          context,
-          x * cell,
-          toY(y),
-          cell,
-          COLORS[PIECE_TYPES[value - 1]],
-        );
+        const color = PIECE_COLORS[PIECE_TYPES[value - 1]];
+        fillBlock(context, x * cell, toY(y), cell, color);
       }
     }
     if (!state.piece) return;
-    const color = COLORS[state.piece.type];
-    context.strokeStyle = color;
-    context.lineWidth = 2;
+    const color = PIECE_COLORS[state.piece.type];
+    context.globalAlpha = 0.22;
     for (const [x, y] of pieceCells(ghostPiece(state))) {
-      context.strokeRect(x * cell + 3, toY(y) + 3, cell - 6, cell - 6);
+      fillBlock(context, x * cell, toY(y), cell, color);
     }
+    context.globalAlpha = 1;
     for (const [x, y] of pieceCells(state.piece)) {
-      fillCell(context, x * cell, toY(y), cell, color);
+      fillBlock(context, x * cell, toY(y), cell, color);
     }
   };
 
@@ -100,8 +73,10 @@ export function createBoardView(canvas, container) {
     const size = Math.floor(Math.min(width / BOARD_WIDTH, height / ROWS));
     if (size <= 0) return;
     cell = size;
-    context = resizeCanvas(canvas, cell * BOARD_WIDTH, cell * ROWS);
+    const full = { width: cell * BOARD_WIDTH, height: cell * ROWS };
+    context = resizeCanvas(canvas, full.width, full.height);
     draw(drawn?.state ?? null, drawn?.hidden);
+    onResize({ cell, ...full });
   };
   new ResizeObserver(fit).observe(container);
   fit();
@@ -134,14 +109,14 @@ export function drawPreview(canvas, type, dimmed = false) {
   const rows = Math.max(...ys) - Math.min(...ys) + 1;
   const left = (width - columns * PREVIEW_CELL) / 2;
   const bottom = (height + rows * PREVIEW_CELL) / 2;
-  context.globalAlpha = dimmed ? 0.35 : 1;
+  context.globalAlpha = dimmed ? 0.3 : 1;
   for (const [x, y] of cells) {
-    fillCell(
+    fillBlock(
       context,
       left + (x - Math.min(...xs)) * PREVIEW_CELL,
       bottom - (y - Math.min(...ys) + 1) * PREVIEW_CELL,
       PREVIEW_CELL,
-      COLORS[type],
+      PIECE_COLORS[type],
     );
   }
 }

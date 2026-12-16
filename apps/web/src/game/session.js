@@ -12,12 +12,15 @@ import { createClock } from "./clock.js";
  * @param {() => Promise<{ gameId: string, seed: number, expiresAt: number }>} options.requestGame
  * @param {{ tick: () => string[], reset: () => void }[]} options.inputs Capas de input.
  * @param {(phase: Phase) => void} options.onChange
+ * @param {(lock: import("@yourtetris/game-logic").LockResult, before: import("@yourtetris/game-logic").GameState) => void} [options.onLock]
+ *   Se fijó una pieza. Recibe el resultado y el estado del tick anterior.
  * @param {() => number} [options.now] Hora en ms.
  */
 export function createSession({
   requestGame,
   inputs,
   onChange,
+  onLock = () => {},
   now = Date.now,
 }) {
   let phase = null;
@@ -61,14 +64,20 @@ export function createSession({
     }
   };
 
-  const tick = () => {
-    const actions = filterLegal(
-      state,
-      inputs.flatMap((input) => input.tick()),
-    );
+  const advance = (actions) => {
+    const before = state;
     for (const action of actions) log.push([state.tick, action]);
     state = step(state, actions);
+    if (state.lastLock !== before.lastLock) onLock(state.lastLock, before);
   };
+
+  const tick = () =>
+    advance(
+      filterLegal(
+        state,
+        inputs.flatMap((input) => input.tick()),
+      ),
+    );
 
   return {
     get phase() {
@@ -113,10 +122,7 @@ export function createSession({
       if (phase !== "paused") return;
       inputs.forEach((input) => input.reset());
       // El jugador pudo soltar la tecla o el dedo durante la pausa.
-      if (state.softDrop) {
-        log.push([state.tick, "softDropOff"]);
-        state = step(state, ["softDropOff"]);
-      }
+      if (state.softDrop) advance(["softDropOff"]);
       enter(state.gameOver ? "over" : "playing");
     },
 
