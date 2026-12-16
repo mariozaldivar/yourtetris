@@ -28,13 +28,13 @@ Lo que Terraform no gestiona. Se hace una sola vez, con un perfil de administrad
    - URI de redirección: `https://yourtetris-723054832376.auth.us-east-2.amazoncognito.com/oauth2/idpresponse`
    - En la pantalla de consentimiento, usuarios externos y los scopes `openid`, `email` y `profile`. Publica la app: en modo de prueba solo entran los usuarios de la lista.
 
-4. **Credenciales de Google en SSM.** `read -rs` evita que el secreto quede en el historial de la terminal.
+4. **Credenciales de Google en SSM.** No escribas el secreto en este archivo: el comando lo pide aparte.
 
    ```sh
    aws ssm put-parameter --region us-east-2 --type String \
      --name /yourtetris/google/client-id --value "<CLIENT_ID>"
-   read -rs SECRET && aws ssm put-parameter --region us-east-2 --type SecureString \
-     --name /yourtetris/google/client-secret --value "$SECRET"; unset SECRET
+   bash -c 'read -rsp "Secreto: " SECRET && aws ssm put-parameter --region us-east-2 \
+     --type SecureString --name /yourtetris/google/client-secret --value "$SECRET"'
    ```
 
 Después del primer deploy, confirma la suscripción a las alertas en el correo que envía AWS.
