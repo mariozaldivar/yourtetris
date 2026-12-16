@@ -19,9 +19,17 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
       - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: "1.17.3"
+          terraform_wrapper: false
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{vars.AWS_ROLE_ARN}}
@@ -29,3 +37,23 @@ jobs:
       - run: aws sts get-caller-identity
       - run: terraform -chdir=infra init -input=false
       - run: terraform -chdir=infra apply -input=false -auto-approve
+        env:
+          TF_VAR_budget_email: ${{ secrets.BUDGET_EMAIL }}
+      - name: Leer los outputs
+        run: |
+          echo "SITE_URL=$(terraform -chdir=infra output -raw site_url)" >> "$GITHUB_ENV"
+          echo "BUCKET=$(terraform -chdir=infra output -raw site_bucket)" >> "$GITHUB_ENV"
+          echo "DISTRIBUTION=$(terraform -chdir=infra output -raw distribution_id)" >> "$GITHUB_ENV"
+      # Los assets anteriores se conservan: una pestaña abierta todavía puede pedirlos.
+      - name: Publicar el sitio
+        run: |
+          aws s3 sync apps/web/dist/assets "s3://$BUCKET/assets" --cache-control "public,max-age=31536000,immutable"
+          aws s3 cp apps/web/dist "s3://$BUCKET" --recursive --exclude "assets/*" --cache-control "no-cache"
+          id=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/*" --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION" --id "$id"
+      - name: Comprobar que el sitio responde
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --dump-header headers.txt --output page.html "$SITE_URL/s/demo"
+          cmp page.html apps/web/dist/index.html
+          grep -i "^content-security-policy:" headers.txt
+          echo "Sitio publicado en $SITE_URL" >> "$GITHUB_STEP_SUMMARY"

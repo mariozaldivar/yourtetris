@@ -21,7 +21,3 @@ provider "aws" {
 }
 
 data "aws_caller_identity" "current" {}
-
-resource "aws_s3_bucket" "site" {
-  bucket = "yourtetris-site-${data.aws_caller_identity.current.account_id}"
-}

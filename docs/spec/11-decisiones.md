@@ -35,6 +35,7 @@ Estas decisiones están fijadas para que el agente no se bloquee. Cualquiera se 
 | Firma de la partida | El botón de enviar se activa 600 ms después del game over, para que las teclas de juego no envíen el formulario | Activarlo de inmediato |
 | Assets de versiones anteriores | Se conservan en S3: una pestaña abierta durante un deploy todavía los puede pedir | Borrarlos en cada deploy |
 | Correo de AWS Budgets | Secreto `BUDGET_EMAIL` del environment `production`; sin él, el deploy falla | Escribirlo en el repositorio, que es público |
+| Rol del deploy | Se crea a mano con las políticas de `infra/bootstrap/`; cada fase agrega ahí los permisos que necesita. No puede borrar el bucket ni la distribución | Gestionarlo con el mismo Terraform, que le permitiría ampliar sus propios permisos |
 | CSP | Un solo archivo, `infra/csp.txt`, que usan CloudFront y el servidor de los e2e | Duplicarla |
 
 ## Preguntas abiertas
