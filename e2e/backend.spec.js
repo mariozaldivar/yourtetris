@@ -164,7 +164,11 @@ test("RF-11: cancelar el login y salir", async ({ page }) => {
   ).toBeVisible();
 
   await signIn(page, newUser("ana"));
-  await page.getByRole("button", { name: "Salir" }).click();
+  // Salir pasa por Cognito y vuelve: hay que esperar a que termine esa navegación.
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.getByRole("button", { name: "Salir" }).click(),
+  ]);
   await expect(
     page.getByRole("button", { name: "Entrar con Google" }),
   ).toBeVisible();
