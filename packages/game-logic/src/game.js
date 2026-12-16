@@ -52,7 +52,20 @@ import {
  * @property {number} level
  * @property {number} combo Piezas seguidas que han limpiado líneas.
  * @property {boolean} backToBack
+ * @property {LockResult|null} lastLock Última pieza fijada. Solo informa a la
+ *   interfaz: ninguna regla la usa.
  * @property {boolean} gameOver
+ */
+
+/**
+ * Resultado de fijar una pieza.
+ * @typedef {object} LockResult
+ * @property {import("./srs.js").Piece} piece
+ * @property {number[]} rows Filas limpiadas, en coordenadas de antes de limpiarlas.
+ * @property {import("./scoring.js").TSpin} tspin
+ * @property {number} points Sin los puntos de soft drop y hard drop.
+ * @property {number} combo Piezas seguidas que han limpiado líneas, con esta.
+ * @property {boolean} backToBack Si los puntos llevan el bono de back-to-back.
  */
 
 /** @typedef {import("./protocol.js").Action} Action */
@@ -95,15 +108,16 @@ function spawn(draft, type) {
 }
 
 function clearLines(board) {
+  const kept = [];
   const rows = [];
   for (let y = 0; y < BOARD_HEIGHT; y++) {
     const row = board.slice(y * BOARD_WIDTH, (y + 1) * BOARD_WIDTH);
-    if (row.includes(0)) rows.push(row);
+    if (row.includes(0)) kept.push(row);
+    else rows.push(y);
   }
-  const lines = BOARD_HEIGHT - rows.length;
-  if (lines === 0) return { board, lines };
-  const empty = new Array(lines * BOARD_WIDTH).fill(0);
-  return { board: rows.flat().concat(empty), lines };
+  if (rows.length === 0) return { board, rows };
+  const empty = new Array(rows.length * BOARD_WIDTH).fill(0);
+  return { board: kept.flat().concat(empty), rows };
 }
 
 function lockPiece(draft) {
@@ -121,18 +135,27 @@ function lockPiece(draft) {
   }
 
   const cleared = clearLines(placed);
+  const lines = cleared.rows.length;
   const result = scoreLock({
-    lines: cleared.lines,
+    lines,
     tspin,
     level: draft.level,
     backToBack: draft.backToBack,
     combo: draft.combo,
   });
+  draft.lastLock = {
+    piece,
+    rows: cleared.rows,
+    tspin,
+    points: result.points,
+    combo: result.combo,
+    backToBack: lines > 0 && draft.backToBack && result.backToBack,
+  };
   draft.board = cleared.board;
   draft.score += result.points;
   draft.backToBack = result.backToBack;
   draft.combo = result.combo;
-  draft.lines += cleared.lines;
+  draft.lines += lines;
   draft.level = levelFor(draft.lines);
   draft.holdUsed = false;
   spawn(draft, takeNext(draft));
@@ -315,6 +338,7 @@ export function createScenario({
     level,
     combo,
     backToBack,
+    lastLock: null,
     gameOver: false,
   };
   spawn(draft, takeNext(draft));
