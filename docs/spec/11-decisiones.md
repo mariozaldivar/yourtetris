@@ -36,11 +36,12 @@ Estas decisiones están fijadas para que el agente no se bloquee. Cualquiera se 
 | Assets de versiones anteriores | Se conservan en S3: una pestaña abierta durante un deploy todavía los puede pedir | Borrarlos en cada deploy |
 | Correo de AWS Budgets | Secreto `BUDGET_EMAIL` del environment `production`; sin él, el deploy falla | Escribirlo en el repositorio, que es público |
 | Rol del deploy | Se crea a mano con las políticas de `infra/bootstrap/`; cada fase agrega ahí los permisos que necesita. No puede borrar el bucket ni la distribución | Gestionarlo con el mismo Terraform, que le permitiría ampliar sus propios permisos |
-| CSP | Un solo archivo, `infra/csp.txt`, que usan CloudFront y el servidor de los e2e | Duplicarla |
+| CSP | Un solo archivo, `infra/csp.txt`, que usan una CloudFront Function y el servidor de los e2e | Una política de headers propia, que el plan Free no admite |
+| Precio de CloudFront | Plan Free, gestionado con Terraform. El rol del deploy no puede aprobar ni cambiar a un plan de pago | Pago por uso, que cobra los excedentes |
 
 ## Preguntas abiertas
 
-- [ ] **Costo de WAF:** confirmar si la distribución usa un plan de CloudFront que incluye WAF sin costo. Si no, WAF tiene un costo mensual fijo que rompe RNF-01; en ese caso se quita y la protección queda en throttling y concurrencia reservada.
+- [x] **Costo de WAF:** resuelto. La distribución usa el plan Free de CloudFront, que incluye WAF.
 - [ ] **Moderación de nicknames y nombres de scoreboards:** ¿se filtra lenguaje ofensivo o basta con que el creador quite entradas?
 
 ## Regla para el agente
