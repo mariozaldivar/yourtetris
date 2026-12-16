@@ -25,7 +25,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      - run: pnpm --filter @yourtetris/api build
       - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: "1.17.3"
@@ -44,6 +44,11 @@ jobs:
           echo "SITE_URL=$(terraform -chdir=infra output -raw site_url)" >> "$GITHUB_ENV"
           echo "BUCKET=$(terraform -chdir=infra output -raw site_bucket)" >> "$GITHUB_ENV"
           echo "DISTRIBUTION=$(terraform -chdir=infra output -raw distribution_id)" >> "$GITHUB_ENV"
+          echo "VITE_AUTH_URL=$(terraform -chdir=infra output -raw auth_url)" >> "$GITHUB_ENV"
+          echo "VITE_AUTH_CLIENT_ID=$(terraform -chdir=infra output -raw auth_client_id)" >> "$GITHUB_ENV"
+      # La CSP se escribe a mano: sin el dominio de Cognito, el login fallaría.
+      - run: grep --fixed-strings --quiet "$VITE_AUTH_URL;" infra/csp.txt
+      - run: pnpm build
       # Los assets anteriores se conservan: una pestaña abierta todavía puede pedirlos.
       - name: Publicar el sitio
         run: |
@@ -57,3 +62,11 @@ jobs:
           cmp page.html apps/web/dist/index.html
           grep -i "^content-security-policy:" headers.txt
           echo "Sitio publicado en $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
+      - name: Comprobar que la API responde
+        run: |
+          missing="$SITE_URL/api/scoreboards/00000000-0000-4000-8000-000000000000"
+          for attempt in 1 2 3 4 5; do
+            curl --silent "$missing" | grep SCOREBOARD_NOT_FOUND && break
+            [ "$attempt" -lt 5 ] && sleep 10 || exit 1
+          done
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$SITE_URL/api/me/scoreboards")" = 401

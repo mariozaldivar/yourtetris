@@ -1,6 +1,6 @@
 # Lista de pruebas de la fase 1
 
-**Estado:** las secciones 2 a 5 y E2E-06 están escritas y pasan. Las de la web y los e2e se escriben en la fase 3, y las de la API, en la fase 4. Las pruebas de SRS están en `docs/srs-pruebas.md`.
+**Estado:** las secciones 2 a 5 y E2E-06 están escritas y pasan. Las de la web, los e2e y las de la API también están escritas y pasan. Las pruebas de SRS están en `docs/srs-pruebas.md`.
 
 Los resultados salen de la especificación, salvo donde dice **(Dn)**: esos dependen de una decisión de la sección 1.
 
@@ -141,7 +141,7 @@ Las salidas esperadas están en `fixtures/` y se verificaron con un segundo moto
 | PR-01 | Acciones, límites, motivos y códigos HTTP de `protocol.js` son los de la especificación | RNF-07 |
 | PR-02 | ESLint rechaza `Math.random`, `Math.pow`, `**`, `Date.now`, `performance.now` e imports prohibidos, y acepta código válido | RNF-03, RNF-10 |
 
-## 6. API: contrato (en `skip` hasta la fase 4)
+## 6. API: contrato
 
 Contra DynamoDB Local. Las marcadas con † usan los fixtures de la fase 2.
 
@@ -204,7 +204,7 @@ Contra DynamoDB Local. Las marcadas con † usan los fixtures de la fase 2.
 | WEB-22 | Último nickname y partidas enviadas | Se recuerdan, por scoreboard en el caso de las partidas | RF-07, RF-10 |
 | WEB-23 | Doble `hold` del jugador | El segundo no llega al log | RF-04 |
 
-## 8. E2E (como `test.fixme`)
+## 8. E2E
 
 En escritorio, Android e iOS emulados, salvo que se indique.
 

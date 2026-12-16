@@ -39,6 +39,13 @@ Estas decisiones están fijadas para que el agente no se bloquee. Cualquiera se 
 | Rol del deploy | Se crea a mano con las políticas de `infra/bootstrap/`; cada fase agrega ahí los permisos que necesita. No puede borrar el bucket ni la distribución | Gestionarlo con el mismo Terraform, que le permitiría ampliar sus propios permisos |
 | CSP | Un solo archivo, `infra/csp.txt`, que usan una CloudFront Function y el servidor de los e2e | Una política de headers propia, que el plan Free no admite |
 | Precio de CloudFront | Plan Free, gestionado con Terraform. El rol del deploy no puede aprobar ni cambiar a un plan de pago | Pago por uso, que cobra los excedentes |
+| Caché del ranking | 15 s en CloudFront (`s-maxage`) y ninguno en el navegador, con `CachingOptimized` | `UseOriginCacheControlHeaders`, que reenvía `Host` y API Gateway lo rechaza |
+| Excepción de WAF para la entrega | La regla de cuerpos de más de 8 KB solo cuenta, en todas las rutas; la API limita cada cuerpo | Una regla aparte que bloquee las demás rutas |
+| Reserva de concurrencia | Terraform lee la cuota de la cuenta y reserva solo si alcanza | Una variable que hay que mantener a mano |
+| Permisos de las Lambdas | Sus roles llevan un límite creado a mano, sin el cual el rol del deploy no los puede crear | Dejar que el deploy cree cualquier rol, con lo que ampliaría sus permisos |
+| Alarma de errores 5xx | Avisa por correo con SNS, al mismo correo del presupuesto | Alarma sin aviso |
+| Demo en producción | No existe: sin `MockApi`, `/s/demo` da «Scoreboard no encontrado» y el inicio no la enlaza | Un scoreboard de demostración con un enlace fijo |
+| API en desarrollo | `pnpm dev` usa `MockApi`; los e2e usan la API real con DynamoDB Local (necesita Java 17) y un sustituto de Cognito | Docker |
 
 ## Preguntas abiertas
 
