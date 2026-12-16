@@ -1,4 +1,5 @@
 import { LIMITS } from "@yourtetris/game-logic/protocol";
+import { backdrop } from "./backdrop.js";
 import { formatDate, formatNumber, h, openDialog } from "./dom.js";
 import { errorMessage } from "./messages.js";
 import { rankingTable } from "./ranking.js";
@@ -267,7 +268,12 @@ export async function mountCreator(root, { api }) {
   const render = async () => {
     const user = await api.getUser();
     root.replaceChildren(
-      h("main", { class: "page" }, ...(user ? signedIn(user) : signedOut())),
+      h(
+        "main",
+        { class: "page" },
+        backdrop(),
+        ...(user ? signedIn(user) : signedOut()),
+      ),
     );
     if (user) await refresh();
   };

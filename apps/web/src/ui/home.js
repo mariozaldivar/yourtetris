@@ -1,3 +1,4 @@
+import { backdrop } from "./backdrop.js";
 import { h } from "./dom.js";
 
 /**
@@ -9,7 +10,8 @@ export function mountHome(root, { api }) {
     h(
       "main",
       { class: "page" },
-      h("h1", null, "YourTetris"),
+      backdrop(),
+      h("h1", { class: "wordmark" }, "YourTetris"),
       h(
         "p",
         null,
@@ -36,6 +38,7 @@ export function mountNotFound(root) {
     h(
       "main",
       { class: "page" },
+      backdrop(),
       h("h1", null, "Página no encontrada"),
       h("a", { href: "/" }, "Ir al inicio"),
     ),

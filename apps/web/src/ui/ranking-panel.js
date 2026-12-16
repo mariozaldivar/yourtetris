@@ -1,0 +1,119 @@
+import { LIMITS } from "@yourtetris/game-logic/protocol";
+import { formatNumber, h } from "./dom.js";
+
+const MINI_SIZE = 5;
+
+/**
+ * Agrega una partida recién enviada a un ranking que todavía no la incluye.
+ * @param {import("@yourtetris/game-logic").RankingEntry[]} entries De mayor a menor.
+ * @param {{ gameId: string, nickname: string, score: number }} entry
+ */
+export function withEntry(entries, entry) {
+  if (entries.some(({ gameId }) => gameId === entry.gameId)) return entries;
+  const all = [...entries, entry].sort((a, b) => b.score - a.score);
+  return all.slice(0, LIMITS.RANKING_SIZE).map((item) => ({
+    ...item,
+    rank: 1 + all.findIndex(({ score }) => score === item.score),
+  }));
+}
+
+const row = ({ rank, nickname, score }, className) =>
+  h(
+    "li",
+    { class: className },
+    h("span", { class: "rank" }, rank),
+    h("span", { class: "nickname" }, nickname),
+    h("span", { class: "points" }, formatNumber(score)),
+  );
+
+/**
+ * Ranking siempre visible junto al tablero, con la partida en curso en el lugar que
+ * ocuparía. `mini` es la versión corta que se ve en el teléfono antes de empezar.
+ * @param {() => Set<string>} ownGames Partidas enviadas desde este navegador.
+ */
+export function createRankingPanel(ownGames) {
+  const list = h("ol", { class: "ranking-list" });
+  const mini = h("ol", { class: "ranking-list mini-ranking" });
+  const note = h("p", { class: "ranking-note" }, "Cargando ranking…");
+  const element = h(
+    "aside",
+    { class: "ranking", "aria-label": "Ranking" },
+    h("h2", null, "Ranking"),
+    note,
+    list,
+  );
+  const live = row({ rank: "", nickname: "Tú", score: 0 }, "live");
+  const [liveRank, , livePoints] = live.children;
+  let entries = [];
+  let place = null;
+
+  // Los puntajes que la partida en curso ya superó bajan un lugar.
+  const renumber = (score) => {
+    const others = [...list.children].filter((item) => item !== live);
+    others.forEach((item, i) => {
+      const { rank, score: points } = entries[i];
+      item.firstChild.textContent = rank + (points < score ? 1 : 0);
+    });
+  };
+
+  return {
+    element,
+    mini,
+
+    /** @param {import("@yourtetris/game-logic").RankingEntry[]} next */
+    update(next) {
+      entries = next;
+      const own = ownGames();
+      const rows = (items) =>
+        items.map((entry) => row(entry, own.has(entry.gameId) && "own"));
+      const wasLive = live.isConnected;
+      place = null;
+      list.replaceChildren(...rows(entries));
+      mini.replaceChildren(...rows(entries.slice(0, MINI_SIZE)));
+      note.textContent =
+        entries.length === 0
+          ? "Nadie ha jugado aquí. El primer lugar es tuyo."
+          : "";
+      if (wasLive) this.showLive(Number(live.dataset.score));
+    },
+
+    /** @param {{ gameId: string, nickname: string, score: number }} entry */
+    add(entry) {
+      this.update(withEntry(entries, entry));
+    },
+
+    /** El ranking no se pudo cargar. Se conserva lo que ya se veía. */
+    fail() {
+      if (entries.length === 0) {
+        note.textContent = "No se pudo cargar el ranking.";
+      }
+    },
+
+    /**
+     * Muestra la partida en curso en su lugar.
+     * @param {number|null} score `null` la quita.
+     */
+    showLive(score) {
+      if (score === null) {
+        live.remove();
+        place = null;
+        renumber(0);
+        return;
+      }
+      const above = entries.filter((entry) => entry.score > score).length;
+      const beaten = entries.filter((entry) => entry.score < score).length;
+      const others = [...list.children].filter((item) => item !== live);
+      const next = others[above] ?? null;
+      const moved = !live.isConnected || live.nextElementSibling !== next;
+      live.dataset.score = score;
+      liveRank.textContent = above + 1;
+      livePoints.textContent = formatNumber(score);
+      if (place !== `${above}/${beaten}`) renumber(score);
+      place = `${above}/${beaten}`;
+      if (!moved) return;
+      list.insertBefore(live, next);
+      // Solo se desplaza la lista, nunca la página.
+      list.scrollTop = live.offsetTop - list.offsetTop - list.clientHeight / 2;
+    },
+  };
+}

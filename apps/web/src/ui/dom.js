@@ -22,7 +22,7 @@ export function h(tag, props, ...children) {
   return element;
 }
 
-const numbers = new Intl.NumberFormat("es");
+const numbers = new Intl.NumberFormat("es", { useGrouping: "always" });
 const dates = new Intl.DateTimeFormat("es", { dateStyle: "medium" });
 
 /** @param {number} value */

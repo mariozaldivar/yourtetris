@@ -8,7 +8,9 @@ import { loadSettings, saveSettings } from "../settings.js";
 import { createSubmissions } from "../submissions.js";
 import { createBoardView, drawPreview } from "./board.js";
 import { formatNumber, h } from "./dom.js";
+import { createEffects } from "./effects.js";
 import { errorMessage } from "./messages.js";
+import { createRankingPanel } from "./ranking-panel.js";
 import { openRanking } from "./ranking.js";
 import { keyName, openSettings } from "./settings.js";
 
@@ -46,70 +48,74 @@ export function mountPlay(root, { api, store, scoreboardId }) {
   const queueCanvases = Array.from({ length: QUEUE_SIZE }, () => h("canvas"));
   const canvas = h("canvas", { class: "board", "data-testid": "board" });
   const overlay = h("div", { class: "overlay" });
-  const stage = h("div", { class: "stage" }, canvas, overlay);
+  const well = h("div", { class: "well" }, canvas);
+  const stage = h("div", { class: "stage" }, well, overlay);
+  const ranking = createRankingPanel(
+    () => new Set(history.results(scoreboardId).map(({ gameId }) => gameId)),
+  );
   const toast = h("p", { class: "toast", role: "status", hidden: true });
 
-  root.replaceChildren(
+  const game = h(
+    "div",
+    { class: "game" },
     h(
-      "main",
-      { class: "play" },
+      "header",
+      { class: "bar" },
+      title,
       h(
-        "header",
-        { class: "bar" },
-        title,
-        h(
-          "button",
-          {
-            type: "button",
-            onclick: () => {
-              session.pause();
-              openRanking({ api, history, scoreboardId });
-            },
+        "button",
+        {
+          type: "button",
+          onclick: () => {
+            session.pause();
+            openRanking({ api, history, scoreboardId });
           },
-          "Top 100",
-        ),
-        h(
-          "button",
-          {
-            type: "button",
-            onclick: () => {
-              session.pause();
-              openSettings(settings, (next) => {
-                settings = next;
-                keyboard = createKeyboard(settings);
-                saveSettings(store, settings);
-              });
-            },
+        },
+        "Top 100",
+      ),
+      h(
+        "button",
+        {
+          type: "button",
+          onclick: () => {
+            session.pause();
+            openSettings(settings, (next) => {
+              settings = next;
+              keyboard = createKeyboard(settings);
+              saveSettings(store, settings);
+            });
           },
-          "Controles",
-        ),
-        pauseButton,
+        },
+        "Controles",
       ),
-      h(
-        "section",
-        { class: "hold", "aria-label": "Pieza guardada" },
-        h("h2", null, "Guardada"),
-        holdCanvas,
-      ),
-      h(
-        "dl",
-        { class: "stats" },
-        h("div", null, h("dt", null, "Puntos"), score),
-        h("div", null, h("dt", null, "Nivel"), level),
-        h("div", null, h("dt", null, "Líneas"), lines),
-      ),
-      h(
-        "section",
-        { class: "queue", "aria-label": "Piezas siguientes" },
-        h("h2", null, "Siguientes"),
-        h("div", { class: "previews" }, ...queueCanvases),
-      ),
-      stage,
-      toast,
+      pauseButton,
     ),
+    h(
+      "section",
+      { class: "hold", "aria-label": "Pieza guardada" },
+      h("h2", null, "Guardada"),
+      holdCanvas,
+    ),
+    h(
+      "dl",
+      { class: "stats" },
+      h("div", null, h("dt", null, "Puntos"), score),
+      h("div", null, h("dt", null, "Nivel"), level),
+      h("div", null, h("dt", null, "Líneas"), lines),
+    ),
+    h(
+      "section",
+      { class: "queue", "aria-label": "Piezas siguientes" },
+      h("h2", null, "Siguientes"),
+      h("div", { class: "previews" }, ...queueCanvases),
+    ),
+    stage,
   );
+  const screen = h("main", { class: "play" }, game, ranking.element, toast);
+  root.replaceChildren(screen);
 
-  const board = createBoardView(canvas, stage);
+  const effects = createEffects(well);
+  const board = createBoardView(canvas, stage, effects.resize);
   const gestures = createGestures(board.cellWidth);
 
   const showToast = (message) => {
@@ -132,6 +138,10 @@ export function mountPlay(root, { api, store, scoreboardId }) {
           level: outcome.result.level,
           sentAt: Date.now(),
         });
+        // El ranking de la API puede tardar unos segundos en incluirla.
+        if (submission.scoreboardId === scoreboardId) {
+          ranking.add({ gameId, nickname, score: outcome.result.score });
+        }
       }
       if (delivery?.gameId === gameId) {
         delivery = { ...delivery, ...outcome };
@@ -150,7 +160,18 @@ export function mountPlay(root, { api, store, scoreboardId }) {
       { tick: () => keyboard.tick(), reset: () => keyboard.reset() },
       gestures,
     ],
-    onChange: () => renderOverlay(),
+    onChange: (phase) => {
+      if (phase === "over") effects.gameOver();
+      else if (phase !== "playing") effects.clear();
+      if (phase === "paused") loadRanking();
+      renderOverlay();
+    },
+    onLock: (lock, before) => {
+      effects.lock(lock, before);
+      if (session.state.level > before.level) {
+        effects.levelUp(session.state.level);
+      }
+    },
   });
 
   const play = () => {
@@ -177,6 +198,12 @@ export function mountPlay(root, { api, store, scoreboardId }) {
         "p",
         { class: "hint touch-only" },
         "Toca para girar, desliza para mover, baja rápido para soltar y sube para guardar.",
+      ),
+      h(
+        "section",
+        { class: "mini" },
+        h("h2", null, "Mejores puntajes"),
+        ranking.mini,
       ),
       h(
         "p",
@@ -354,6 +381,7 @@ export function mountPlay(root, { api, store, scoreboardId }) {
         { type: "button", onclick: () => session.prepare() },
         "Abandonar partida",
       ),
+      h("p", { class: "stacked-only" }, "El ranking está más abajo ↓"),
     ],
     over: signForm,
     error: () => [
@@ -371,6 +399,11 @@ export function mountPlay(root, { api, store, scoreboardId }) {
     overlay.replaceChildren(...view());
     overlay.hidden = phase === "playing";
     overlay.dataset.phase = delivery ? "delivered" : phase;
+    screen.dataset.phase = overlay.dataset.phase;
+    // Al jugar no se desplaza la página: el tablero vuelve a la vista.
+    if (phase === "playing") screen.scrollTop = 0;
+    const inGame = ["playing", "paused", "over"].includes(phase);
+    ranking.showLive(inGame ? session.state.score : null);
     pauseButton.disabled = phase !== "playing";
     if (phase === "paused" || (delivery && view === deliveryView)) {
       overlay.querySelector(".primary")?.focus({ preventScroll: true });
@@ -381,12 +414,14 @@ export function mountPlay(root, { api, store, scoreboardId }) {
   let drawnHidden = null;
   const frame = (time) => {
     session.frame(time);
+    effects.frame(time);
     const { state, phase } = session;
     const hidden = phase === "paused";
     if (state !== drawnState || hidden !== drawnHidden) {
       board.draw(phase === "ready" ? null : state, hidden);
       if (state) {
         score.textContent = formatNumber(state.score);
+        if (phase === "playing") ranking.showLive(state.score);
         level.textContent = state.level;
         lines.textContent = state.lines;
       }
@@ -459,13 +494,19 @@ export function mountPlay(root, { api, store, scoreboardId }) {
   });
   window.addEventListener("online", () => submissions.retryAll());
 
+  // Sin el nombre ni el ranking se puede jugar; `startGame` informa si no existe.
+  function loadRanking() {
+    api.getScoreboard(scoreboardId).then(
+      ({ name, entries }) => {
+        title.textContent = name;
+        document.title = `${name} · YourTetris`;
+        ranking.update(entries);
+      },
+      () => ranking.fail(),
+    );
+  }
+
   session.prepare();
   submissions.retryAll();
-  api.getScoreboard(scoreboardId).then(
-    ({ name }) => {
-      title.textContent = name;
-      document.title = `${name} · YourTetris`;
-    },
-    () => {}, // Sin el nombre se puede jugar; `startGame` informa si no existe.
-  );
+  loadRanking();
 }

@@ -46,6 +46,9 @@ Estas decisiones están fijadas para que el agente no se bloquee. Cualquiera se 
 | Permisos de las Lambdas | Sus roles llevan un límite creado a mano, sin el cual el rol del deploy no los puede crear | Dejar que el deploy cree cualquier rol, con lo que ampliaría sus permisos |
 | Alarma de errores 5xx | Avisa por correo con SNS, al mismo correo del presupuesto | Alarma sin aviso |
 | Demo en producción | No existe: sin `MockApi`, `/s/demo` da «Scoreboard no encontrado» y el inicio no la enlaza | Un scoreboard de demostración con un enlace fijo |
+| Diseño visual | Juego en blanco y gris claro; menús en azul. Fuentes del sistema: la CSP no admite fuentes propias y así no se descarga nada | Una fuente propia, con `font-src 'self'` en la CSP |
+| Ranking durante el juego | En pantallas anchas, siempre a la derecha del tablero. En el teléfono, los 5 mejores antes de empezar y el ranking completo debajo del tablero, desplazable salvo mientras se juega. Incluye la partida en curso en el lugar que ocuparía | Solo el diálogo del top 100 |
+| Avisos de limpieza | `step()` expone `lastLock` (filas, T-spin, puntos, combo y back-to-back) para que la interfaz anime; ninguna regla lo usa ni llega al servidor | Deducirlo en la interfaz comparando tableros |
 | API en desarrollo | `pnpm dev` usa `MockApi`; los e2e usan la API real con DynamoDB Local (necesita Java 17) y un sustituto de Cognito | Docker |
 
 ## Preguntas abiertas
