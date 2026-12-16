@@ -33,6 +33,11 @@ export default [
     languageOptions: { globals: globals.node },
   },
   {
+    // Las funciones de `page.evaluate` corren en el navegador.
+    files: ["e2e/**/*.js"],
+    languageOptions: { globals: globals.browser },
+  },
+  {
     files: ["apps/web/**/*.js", "packages/game-logic/harness/harness.js"],
     languageOptions: { globals: globals.browser },
   },

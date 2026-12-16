@@ -28,6 +28,14 @@ Estas decisiones están fijadas para que el agente no se bloquee. Cualquiera se 
 | Lock delay al caer | Solo lo reinicia una fila nueva para esa pieza | Reiniciarlo en cada caída, que permitiría alargar la partida sin fin subiendo la pieza con kicks |
 | Pruebas con entradas aleatorias | No se usan: cada prueba compara con una salida fija | Propiedades con fast-check |
 | Letras del nickname (D8) | Cualquier letra o número Unicode, con acentos y ñ; sin emojis. El cliente lo normaliza a NFC | Solo ASCII |
+| Repetición de teclas | DAS de 10 ticks (167 ms) y ARR de 2 ticks (33 ms), ajustables | Otros valores; afectan solo al cliente |
+| Gesto de bajar | Si se desliza a 1 px/ms o más dentro de los primeros 150 ms es hard drop, aunque empiece lento; después es soft drop | Decidir solo con los primeros 10 px |
+| Pieza fantasma | Se muestra dónde caería la pieza | No mostrarla |
+| Fallos simulados | `?mock=<fallo>` afecta a la entrega y `?mock=<método>:<fallo>` a otro método; desaparecen con `MockApi` en la fase 4 | Ninguna |
+| Firma de la partida | El botón de enviar se activa 600 ms después del game over, para que las teclas de juego no envíen el formulario | Activarlo de inmediato |
+| Assets de versiones anteriores | Se conservan en S3: una pestaña abierta durante un deploy todavía los puede pedir | Borrarlos en cada deploy |
+| Correo de AWS Budgets | Secreto `BUDGET_EMAIL` del environment `production`; sin él, el deploy falla | Escribirlo en el repositorio, que es público |
+| CSP | Un solo archivo, `infra/csp.txt`, que usan CloudFront y el servidor de los e2e | Duplicarla |
 
 ## Preguntas abiertas
 

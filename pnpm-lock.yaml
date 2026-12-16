@@ -224,6 +224,10 @@ importers:
       '@yourtetris/game-logic':
         specifier: workspace:*
         version: link:../../packages/game-logic
+    devDependencies:
+      vite:
+        specifier: ^8.4.3
+        version: 8.4.3
 
   packages/game-logic: {}
 

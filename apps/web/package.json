@@ -3,7 +3,15 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
   "dependencies": {
     "@yourtetris/game-logic": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "^8.4.3"
   }
 }
