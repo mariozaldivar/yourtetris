@@ -20,6 +20,7 @@ const GRID_COLOR = "#eceef1";
  * @param {HTMLCanvasElement} canvas
  * @param {HTMLElement} container
  * @param {(size: { cell: number, width: number, height: number }) => void} [onResize]
+ *   `height` incluye las filas de aparición, sobre el tablero.
  */
 export function createBoardView(canvas, container, onResize = () => {}) {
   let context = null;
@@ -70,9 +71,13 @@ export function createBoardView(canvas, container, onResize = () => {}) {
 
   const fit = () => {
     const { width, height } = container.getBoundingClientRect();
-    const size = Math.floor(Math.min(width / BOARD_WIDTH, height / ROWS));
+    const size = Math.floor(
+      Math.min(width / BOARD_WIDTH, height / (ROWS + BUFFER_ROWS)),
+    );
     if (size <= 0) return;
     cell = size;
+    // Compensa abajo las filas de aparición: lo que se centra es el tablero.
+    canvas.parentElement.style.marginBottom = `${BUFFER_ROWS * cell}px`;
     const full = { width: cell * BOARD_WIDTH, height: cell * ROWS };
     context = resizeCanvas(canvas, full.width, full.height);
     draw(drawn?.state ?? null, drawn?.hidden);
@@ -99,7 +104,7 @@ const PREVIEW_CELL = 12;
 export function drawPreview(canvas, type, dimmed = false) {
   const width = 4 * PREVIEW_CELL;
   const height = 2 * PREVIEW_CELL;
-  const context = resizeCanvas(canvas, width, height);
+  const context = resizeCanvas(canvas, width, height, 2);
   context.clearRect(0, 0, width, height);
   if (!type) return;
   const cells = PIECE_SHAPES[type]["0"];

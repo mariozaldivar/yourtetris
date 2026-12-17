@@ -1,4 +1,4 @@
-import { QUEUE_SIZE } from "@yourtetris/game-logic";
+import { QUEUE_SIZE, VISIBLE_HEIGHT } from "@yourtetris/game-logic";
 import { LIMITS, NICKNAME_PATTERN } from "@yourtetris/game-logic/protocol";
 import { createSession } from "../game/session.js";
 import { createHistory } from "../history.js";
@@ -9,10 +9,12 @@ import { createSubmissions } from "../submissions.js";
 import { createBoardView, drawPreview } from "./board.js";
 import { formatNumber, h } from "./dom.js";
 import { createEffects } from "./effects.js";
+import { icon } from "./icons.js";
 import { errorMessage } from "./messages.js";
 import { createRankingPanel } from "./ranking-panel.js";
 import { openRanking } from "./ranking.js";
 import { keyName, openSettings } from "./settings.js";
+import { createSound } from "./sound.js";
 
 // Evita que las teclas o toques del final de la partida envíen el formulario.
 const FORM_GUARD_MS = 600;
@@ -30,16 +32,57 @@ const isMissing = (error) => error?.reason === "SCOREBOARD_NOT_FOUND";
  */
 export function mountPlay(root, { api, store, scoreboardId }) {
   const history = createHistory(store);
+  const sound = createSound(store);
   let settings = loadSettings(store);
   let keyboard = createKeyboard(settings);
   // Partida entregada que se muestra, mientras la siguiente se prepara detrás.
   let delivery = null;
 
   const title = h("h1", null, "YourTetris");
-  const pauseButton = h(
+  const tool = (label, name, onclick, props) =>
+    h(
+      "button",
+      {
+        type: "button",
+        class: "tool",
+        "aria-label": label,
+        title: label,
+        onclick,
+        ...props,
+      },
+      icon(name),
+    );
+  const pauseButton = tool("Pausa", "pause", () => session.pause(), {
+    disabled: true,
+  });
+  const soundButton = tool("Sonido", "soundOn", () => {
+    sound.setEnabled(!sound.enabled);
+    renderSound();
+  });
+  const renderSound = () => {
+    soundButton.setAttribute("aria-pressed", sound.enabled);
+    soundButton.title = sound.enabled ? "Quitar sonido" : "Activar sonido";
+    soundButton.replaceChildren(icon(sound.enabled ? "soundOn" : "soundOff"));
+  };
+  renderSound();
+  const controlsButton = tool("Controles", "controls", () => {
+    session.pause();
+    openSettings(settings, (next) => {
+      settings = next;
+      keyboard = createKeyboard(settings);
+      saveSettings(store, settings);
+    });
+  });
+  const top100Button = h(
     "button",
-    { type: "button", disabled: true, onclick: () => session.pause() },
-    "Pausa",
+    {
+      type: "button",
+      onclick: () => {
+        session.pause();
+        openRanking({ api, history, scoreboardId });
+      },
+    },
+    "Top 100",
   );
   const score = h("dd", { "data-testid": "score" }, "0");
   const level = h("dd", { "data-testid": "level" }, "1");
@@ -50,72 +93,52 @@ export function mountPlay(root, { api, store, scoreboardId }) {
   const overlay = h("div", { class: "overlay" });
   const well = h("div", { class: "well" }, canvas);
   const stage = h("div", { class: "stage" }, well, overlay);
-  const ranking = createRankingPanel(
-    () => new Set(history.results(scoreboardId).map(({ gameId }) => gameId)),
-  );
+  const ranking = createRankingPanel({
+    title,
+    action: top100Button,
+    ownGames: () =>
+      new Set(history.results(scoreboardId).map(({ gameId }) => gameId)),
+  });
   const toast = h("p", { class: "toast", role: "status", hidden: true });
 
   const game = h(
     "div",
     { class: "game" },
     h(
-      "header",
-      { class: "bar" },
-      title,
+      "div",
+      { class: "rail left" },
       h(
-        "button",
-        {
-          type: "button",
-          onclick: () => {
-            session.pause();
-            openRanking({ api, history, scoreboardId });
-          },
-        },
-        "Top 100",
+        "section",
+        { class: "hold", "aria-label": "Pieza guardada" },
+        h("h2", null, "Guardada"),
+        holdCanvas,
       ),
       h(
-        "button",
-        {
-          type: "button",
-          onclick: () => {
-            session.pause();
-            openSettings(settings, (next) => {
-              settings = next;
-              keyboard = createKeyboard(settings);
-              saveSettings(store, settings);
-            });
-          },
-        },
-        "Controles",
+        "dl",
+        { class: "stats" },
+        h("div", null, h("dt", null, "Puntos"), score),
+        h("div", null, h("dt", null, "Nivel"), level),
+        h("div", null, h("dt", null, "Líneas"), lines),
       ),
-      pauseButton,
+      h("div", { class: "tools" }, pauseButton, soundButton, controlsButton),
     ),
+    stage,
     h(
       "section",
-      { class: "hold", "aria-label": "Pieza guardada" },
-      h("h2", null, "Guardada"),
-      holdCanvas,
-    ),
-    h(
-      "dl",
-      { class: "stats" },
-      h("div", null, h("dt", null, "Puntos"), score),
-      h("div", null, h("dt", null, "Nivel"), level),
-      h("div", null, h("dt", null, "Líneas"), lines),
-    ),
-    h(
-      "section",
-      { class: "queue", "aria-label": "Piezas siguientes" },
+      { class: "rail right", "aria-label": "Piezas siguientes" },
       h("h2", null, "Siguientes"),
       h("div", { class: "previews" }, ...queueCanvases),
     ),
-    stage,
   );
   const screen = h("main", { class: "play" }, game, ranking.element, toast);
   root.replaceChildren(screen);
 
   const effects = createEffects(well);
-  const board = createBoardView(canvas, stage, effects.resize);
+  const board = createBoardView(canvas, stage, (size) => {
+    effects.resize(size);
+    // Los laterales miden lo mismo que el tablero, sin las filas de aparición.
+    game.style.setProperty("--board", `${size.cell * VISIBLE_HEIGHT}px`);
+  });
   const gestures = createGestures(board.cellWidth);
 
   const showToast = (message) => {
@@ -145,6 +168,7 @@ export function mountPlay(root, { api, store, scoreboardId }) {
       }
       if (delivery?.gameId === gameId) {
         delivery = { ...delivery, ...outcome };
+        if (outcome.result) sound.play("sent");
         renderOverlay();
       } else if (outcome.result) {
         showToast(
@@ -161,23 +185,44 @@ export function mountPlay(root, { api, store, scoreboardId }) {
       gestures,
     ],
     onChange: (phase) => {
-      if (phase === "over") effects.gameOver();
-      else if (phase !== "playing") effects.clear();
-      if (phase === "paused") loadRanking();
+      if (phase === "over") {
+        effects.gameOver();
+        sound.play("gameOver");
+      } else if (phase !== "playing") effects.clear();
+      if (phase === "paused") {
+        sound.play("pause");
+        loadRanking();
+      }
       renderOverlay();
     },
     onLock: (lock, before) => {
       effects.lock(lock, before);
+      sound.lock(lock, before.piece.y - lock.piece.y > 1);
       if (session.state.level > before.level) {
         effects.levelUp(session.state.level);
+        sound.play("levelUp");
       }
+    },
+    onActions: (actions, before) => {
+      const { piece } = session.state;
+      if (actions.includes("hold")) sound.play("hold");
+      else if (session.state.lastLock !== before.lastLock || !piece) return;
+      else if (piece.state !== before.piece?.state) sound.play("rotate");
+      else if (piece.x !== before.piece.x) sound.play("move");
     },
   });
 
   const play = () => {
     delivery = null;
     document.activeElement?.blur();
+    sound.unlock().then(() => sound.play("start"));
     session.start();
+  };
+
+  const resume = () => {
+    document.activeElement?.blur();
+    sound.unlock();
+    session.resume();
   };
 
   // Deja el foco en el botón principal, para seguir con el teclado.
@@ -202,7 +247,8 @@ export function mountPlay(root, { api, store, scoreboardId }) {
       h(
         "section",
         { class: "mini" },
-        h("h2", null, "Mejores puntajes"),
+        // No es un encabezado: el nombre ya es el título del panel de puntajes.
+        ranking.miniTitle,
         ranking.mini,
       ),
       h(
@@ -373,15 +419,14 @@ export function mountPlay(root, { api, store, scoreboardId }) {
     paused: () => [
       h("h2", null, "Pausa"),
       primary("Continuar", () => {
-        document.activeElement?.blur();
-        session.resume();
+        resume();
       }),
       h(
         "button",
         { type: "button", onclick: () => session.prepare() },
         "Abandonar partida",
       ),
-      h("p", { class: "stacked-only" }, "El ranking está más abajo ↓"),
+      h("p", { class: "stacked-only" }, "Los puntajes están más abajo ↓"),
     ],
     over: signForm,
     error: () => [
@@ -458,7 +503,7 @@ export function mountPlay(root, { api, store, scoreboardId }) {
       if (control === "pause") session.pause();
       else if (!event.repeat) keyboard.press(event.code);
     } else if (phase === "paused" && control === "pause" && !event.repeat) {
-      session.resume();
+      resume();
     } else if (
       canStart() &&
       !event.repeat &&
@@ -479,14 +524,18 @@ export function mountPlay(root, { api, store, scoreboardId }) {
     event.preventDefault();
     handler(event.pointerId, event.clientX, event.clientY, event.timeStamp);
   };
-  stage.addEventListener("pointerdown", onTouch(gestures.down));
+  // Los gestos valen en toda la pantalla de juego, no solo sobre el tablero.
+  const startTouch = onTouch(gestures.down);
+  game.addEventListener("pointerdown", (event) => {
+    if (!event.target.closest("button")) startTouch(event);
+  });
   // En `window`: el dedo puede salir del tablero sin terminar el gesto.
   window.addEventListener("pointermove", onTouch(gestures.move));
   window.addEventListener("pointerup", onTouch(gestures.up));
   window.addEventListener("pointercancel", onTouch(gestures.cancel));
   // Safari en iOS ignora `touch-action` para el zoom con dos dedos.
   document.addEventListener("gesturestart", (event) => event.preventDefault());
-  stage.addEventListener("contextmenu", (event) => event.preventDefault());
+  game.addEventListener("contextmenu", (event) => event.preventDefault());
 
   window.addEventListener("blur", () => session.pause());
   document.addEventListener("visibilitychange", () => {
@@ -499,6 +548,7 @@ export function mountPlay(root, { api, store, scoreboardId }) {
     api.getScoreboard(scoreboardId).then(
       ({ name, entries }) => {
         title.textContent = name;
+        ranking.miniTitle.textContent = `Los mejores de ${name}`;
         document.title = `${name} · YourTetris`;
         ranking.update(entries);
       },

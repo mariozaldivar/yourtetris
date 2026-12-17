@@ -29,19 +29,45 @@ const row = ({ rank, nickname, score }, className) =>
 /**
  * Ranking siempre visible junto al tablero, con la partida en curso en el lugar que
  * ocuparía. `mini` es la versión corta que se ve en el teléfono antes de empezar.
- * @param {() => Set<string>} ownGames Partidas enviadas desde este navegador.
+ * @param {object} options
+ * @param {HTMLElement} options.title Nombre del scoreboard.
+ * @param {HTMLElement} options.action Botón junto al título de la tabla.
+ * @param {() => Set<string>} options.ownGames Partidas enviadas desde este navegador.
  */
-export function createRankingPanel(ownGames) {
+export function createRankingPanel({ title, action, ownGames }) {
   const list = h("ol", { class: "ranking-list" });
   const mini = h("ol", { class: "ranking-list mini-ranking" });
-  const note = h("p", { class: "ranking-note" }, "Cargando ranking…");
+  const note = h("p", { class: "ranking-note" }, "Cargando puntajes…");
   const element = h(
     "aside",
-    { class: "ranking", "aria-label": "Ranking" },
-    h("h2", null, "Ranking"),
+    { class: "ranking", "aria-label": "Tabla de puntajes" },
+    title,
+    h(
+      "p",
+      { class: "ranking-about" },
+      "Acomoda las piezas, completa líneas para sumar puntos y llega al primer lugar.",
+    ),
+    h(
+      "header",
+      { class: "ranking-header" },
+      h("h2", null, "Mejores puntajes"),
+      action,
+    ),
     note,
     list,
+    h(
+      "footer",
+      { class: "ranking-footer" },
+      // En otra pestaña, para no perder la partida en curso.
+      h(
+        "a",
+        { class: "button", href: "/me", target: "_blank", rel: "noopener" },
+        "Crear tu propio marcador",
+      ),
+      h("p", null, "para competir con tus amigos"),
+    ),
   );
+  const miniTitle = h("p", { class: "mini-title" }, "Mejores puntajes");
   const live = row({ rank: "", nickname: "Tú", score: 0 }, "live");
   const [liveRank, , livePoints] = live.children;
   let entries = [];
@@ -59,6 +85,7 @@ export function createRankingPanel(ownGames) {
   return {
     element,
     mini,
+    miniTitle,
 
     /** @param {import("@yourtetris/game-logic").RankingEntry[]} next */
     update(next) {
@@ -85,7 +112,7 @@ export function createRankingPanel(ownGames) {
     /** El ranking no se pudo cargar. Se conserva lo que ya se veía. */
     fail() {
       if (entries.length === 0) {
-        note.textContent = "No se pudo cargar el ranking.";
+        note.textContent = "No se pudieron cargar los puntajes.";
       }
     },
 

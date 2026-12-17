@@ -14,6 +14,8 @@ import { createClock } from "./clock.js";
  * @param {(phase: Phase) => void} options.onChange
  * @param {(lock: import("@yourtetris/game-logic").LockResult, before: import("@yourtetris/game-logic").GameState) => void} [options.onLock]
  *   Se fijó una pieza. Recibe el resultado y el estado del tick anterior.
+ * @param {(actions: string[], before: import("@yourtetris/game-logic").GameState) => void} [options.onActions]
+ *   El jugador actuó en este tick. Recibe las acciones y el estado del tick anterior.
  * @param {() => number} [options.now] Hora en ms.
  */
 export function createSession({
@@ -21,6 +23,7 @@ export function createSession({
   inputs,
   onChange,
   onLock = () => {},
+  onActions = () => {},
   now = Date.now,
 }) {
   let phase = null;
@@ -68,6 +71,7 @@ export function createSession({
     const before = state;
     for (const action of actions) log.push([state.tick, action]);
     state = step(state, actions);
+    if (actions.length > 0) onActions(actions, before);
     if (state.lastLock !== before.lastLock) onLock(state.lastLock, before);
   };
 
