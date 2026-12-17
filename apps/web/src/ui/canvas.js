@@ -3,10 +3,11 @@
  * @param {HTMLCanvasElement} canvas
  * @param {number} width
  * @param {number} height
+ * @param {number} [detail] Más de 1 si el CSS lo amplía.
  * @returns {CanvasRenderingContext2D}
  */
-export function resizeCanvas(canvas, width, height) {
-  const ratio = window.devicePixelRatio || 1;
+export function resizeCanvas(canvas, width, height, detail = 1) {
+  const ratio = (window.devicePixelRatio || 1) * detail;
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
   canvas.style.width = `${width}px`;

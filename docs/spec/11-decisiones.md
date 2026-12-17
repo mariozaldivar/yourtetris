@@ -47,7 +47,9 @@ Estas decisiones están fijadas para que el agente no se bloquee. Cualquiera se 
 | Alarma de errores 5xx | Avisa por correo con SNS, al mismo correo del presupuesto | Alarma sin aviso |
 | Demo en producción | No existe: sin `MockApi`, `/s/demo` da «Scoreboard no encontrado» y el inicio no la enlaza | Un scoreboard de demostración con un enlace fijo |
 | Diseño visual | Juego en blanco y gris claro; menús en azul. Fuentes del sistema: la CSP no admite fuentes propias y así no se descarga nada | Una fuente propia, con `font-src 'self'` en la CSP |
-| Ranking durante el juego | En pantallas anchas, siempre a la derecha del tablero. En el teléfono, los 5 mejores antes de empezar y el ranking completo debajo del tablero, desplazable salvo mientras se juega. Incluye la partida en curso en el lugar que ocuparía | Solo el diálogo del top 100 |
+| Pantalla de juego | Nada sobre el tablero, que queda centrado en vertical. A la izquierda, la pieza guardada, los datos de la partida y los iconos de pausa, sonido y controles; a la derecha, las siguientes. Los gestos valen en toda la pantalla de juego | Una barra superior con botones |
+| Puntajes durante el juego | En pantallas anchas, siempre a la derecha del tablero. En el teléfono, los 5 mejores antes de empezar y la tabla completa debajo del tablero, desplazable salvo mientras se juega. Incluye la partida en curso en el lugar que ocuparía, una frase que explica el juego, el top 100 y el enlace para crear un marcador, que abre otra pestaña para no perder la partida | Solo el diálogo del top 100 |
+| Sonido | Efectos sintetizados con Web Audio, sin archivos que descargar. Activado por defecto, con un botón para quitarlo que se recuerda en el navegador | Archivos de audio, con `media-src` en la CSP |
 | Avisos de limpieza | `step()` expone `lastLock` (filas, T-spin, puntos, combo y back-to-back) para que la interfaz anime; ninguna regla lo usa ni llega al servidor | Deducirlo en la interfaz comparando tableros |
 | API en desarrollo | `pnpm dev` usa `MockApi`; los e2e usan la API real con DynamoDB Local (necesita Java 17) y un sustituto de Cognito | Docker |
 
