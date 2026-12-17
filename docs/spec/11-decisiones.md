@@ -25,6 +25,7 @@ Estas decisiones están fijadas para que el agente no se bloquee. Cualquiera se 
 | Cuerpo de la entrega | Esquema estricto: los campos adicionales se rechazan | Ignorar los campos adicionales |
 | Concurrencia de Lambda | Reservada si la cuota de la cuenta lo permite, siempre sin costo | Concurrencia aprovisionada (tiene costo) |
 | Reglas D1 a D7 del motor (gravedad, T-spin mini, combo, back-to-back, nivel y lock delay) | Las recomendadas en `docs/fases/fase-1-pruebas.md`, descritas en `03-game-logic.md`. Adoptadas al cerrar la fase 2 | Cambiarlas antes de publicar; después invalidarían los scores guardados |
+| Dificultad después del nivel 20 | Niveles 21 a 29: el lock delay baja 2 ticks por nivel, hasta 12, y los puntos se siguen multiplicando por 20. El mínimo supera el DAS por defecto de 10 ticks, para que la pieza se pueda deslizar. Aprobada por Mario en la fase 5 | Dejar la dificultad fija desde el nivel 20, que premia la resistencia |
 | Lock delay al caer | Solo lo reinicia una fila nueva para esa pieza | Reiniciarlo en cada caída, que permitiría alargar la partida sin fin subiendo la pieza con kicks |
 | Pruebas con entradas aleatorias | No se usan: cada prueba compara con una salida fija | Propiedades con fast-check |
 | Grabar partidas manuales | En el juego real con `pnpm dev`: al terminar, un botón la guarda en `fixtures/games/`. No existe en el build | Solo el harness, que muestra el tablero como texto |

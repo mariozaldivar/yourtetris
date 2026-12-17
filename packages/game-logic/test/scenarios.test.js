@@ -204,17 +204,17 @@ describe("RF-03: líneas y nivel", () => {
     expect([state.score, state.lines, state.level]).toEqual([100, 10, 2]);
   });
 
-  test("GL-E20: el nivel máximo es 20", () => {
+  test("GL-E20: el nivel máximo es 29 y multiplica los puntos por 20", () => {
     const state = step(
       createScenario({
         piece: I_RIGHT,
         cells: cellsOf(full),
-        level: 20,
-        lines: 199,
+        level: 29,
+        lines: 289,
       }),
       ["hardDrop"],
     );
-    expect([state.score, state.lines, state.level]).toEqual([2000, 200, 20]);
+    expect([state.score, state.lines, state.level]).toEqual([2000, 290, 29]);
   });
 
   test("GL-E21: limpiar dos filas separadas", () => {
