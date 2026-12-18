@@ -64,4 +64,8 @@ Después del primer deploy, confirma la suscripción a las alertas en el correo 
      --query "CertificateSummaryList[?DomainName=='tetris.mariozaldivar.com'].Status"
    ```
 
-Hecho esto se puede hacer el segundo merge, que pone el dominio en CloudFront y en Cognito.
+**Antes del segundo merge**, que pone el dominio en CloudFront y en Cognito:
+
+5. **CNAME del sitio.** En Cloudflare, `tetris` → `d14wtdeb7mbmal.cloudfront.net` (el output `distribution_id` identifica la distribución), con el proxy apagado. Tiene que existir antes del merge: el deploy comprueba el sitio en `https://tetris.mariozaldivar.com`. Hasta el merge, CloudFront responde 403 en ese nombre.
+
+El dominio por defecto de CloudFront sigue respondiendo, y Cognito acepta las dos callbacks para que el login funcione desde un enlace viejo.

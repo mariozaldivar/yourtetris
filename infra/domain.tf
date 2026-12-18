@@ -1,7 +1,7 @@
 # Dominio propio: tetris.mariozaldivar.com. El DNS vive en Cloudflare y no lo gestiona
 # Terraform: los registros se crean a mano (infra/bootstrap/README.md).
 #
-# Paso 1: solo el certificado. CloudFront lo usará cuando ACM lo emita, en el paso 2.
+# El certificado se emitió antes de ponerlo en CloudFront: CloudFront rechaza uno sin emitir.
 
 locals {
   site_domain = "tetris.mariozaldivar.com"
@@ -16,4 +16,10 @@ resource "aws_acm_certificate" "site" {
   lifecycle {
     create_before_destroy = true
   }
+}
+
+# No crea nada: espera a que ACM emita el certificado antes de dárselo a CloudFront.
+resource "aws_acm_certificate_validation" "site" {
+  region          = "us-east-1"
+  certificate_arn = aws_acm_certificate.site.arn
 }

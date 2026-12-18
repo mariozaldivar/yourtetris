@@ -4,7 +4,10 @@ locals {
   # infra/csp.txt permite este mismo dominio.
   auth_domain = "yourtetris-${data.aws_caller_identity.current.account_id}"
   auth_url    = "https://${aws_cognito_user_pool_domain.main.domain}.auth.us-east-2.amazoncognito.com"
-  site_url    = "https://${aws_cloudfront_distribution.site.domain_name}"
+  site_url    = "https://${local.site_domain}"
+  # El dominio por defecto de CloudFront sigue respondiendo: así funciona el login desde un
+  # enlace viejo.
+  default_site_url = "https://${aws_cloudfront_distribution.site.domain_name}"
 }
 
 # Se crean a mano (infra/bootstrap/README.md).
@@ -68,8 +71,8 @@ resource "aws_cognito_user_pool_client" "web" {
   allowed_oauth_flows_user_pool_client = true
   allowed_oauth_flows                  = ["code"]
   allowed_oauth_scopes                 = ["openid", "email", "profile"]
-  callback_urls                        = ["${local.site_url}/auth/callback"]
-  logout_urls                          = ["${local.site_url}/me"]
+  callback_urls                        = ["${local.site_url}/auth/callback", "${local.default_site_url}/auth/callback"]
+  logout_urls                          = ["${local.site_url}/me", "${local.default_site_url}/me"]
   explicit_auth_flows                  = ["ALLOW_REFRESH_TOKEN_AUTH"]
   enable_token_revocation              = true
   prevent_user_existence_errors        = "ENABLED"
