@@ -20,12 +20,12 @@ El core es una función pura `step(estado, acciones) → estado` que avanza un t
 | Rotación | SRS con las tablas estándar de wall kicks (JLSTZ e I); sin rotación de 180°. Las formas, posiciones de aparición, tablas de kicks, coordenadas y exports de rotación (`tryRotate`, `pieceCells`, etc.) están definidos en `docs/srs-pruebas.md`, secciones 1 a 3 |
 | Hold | Una vez por pieza; se reactiva al fijar la siguiente |
 | Cola | 5 piezas siguientes visibles |
-| Gravedad | Curva Guideline, nivel 1 a 20, convertida a la tabla de punto fijo; nivel 20 = 20G. Los valores están en la sección Tabla de gravedad |
+| Gravedad | Curva Guideline, nivel 1 a 20, convertida a la tabla de punto fijo; nivel 20 = 20G. Los niveles 21 a 29 usan la del 20. Los valores están en la sección Tabla de gravedad |
 | Soft drop | Gravedad × 20 mientras esté activo; 1 punto por celda |
 | Hard drop | Fija la pieza al instante; 2 puntos por celda |
-| Lock delay | 30 ticks (0.5 s); se reinicia al mover o rotar, hasta 15 reinicios por pieza. Agotados, la pieza aún se mueve, pero el contador sigue. Caer a una fila a la que la pieza no había llegado también lo reinicia, sin gastar reinicio. Un movimiento sin efecto no lo reinicia |
+| Lock delay | 30 ticks (0.5 s) hasta el nivel 20; después, 2 ticks menos por nivel, hasta 12 (0.2 s) en el 29. Se reinicia al mover o rotar, hasta 15 reinicios por pieza. Agotados, la pieza aún se mueve, pero el contador sigue. Caer a una fila a la que la pieza no había llegado también lo reinicia, sin gastar reinicio. Un movimiento sin efecto no lo reinicia |
 | Retrasos | Sin ARE ni retraso por línea limpiada |
-| Nivel | Empieza en 1; sube cada 10 líneas; máximo 20 |
+| Nivel | Empieza en 1; sube cada 10 líneas; máximo 29 |
 | Fin de partida | Block out (la pieza nueva aparece encimada) o lock out (una pieza se fija completamente fuera del área visible) |
 
 ## Tabla de gravedad
@@ -50,7 +50,7 @@ En 1/65536 de fila por tick. Sale de la curva Guideline, `(0.8 − (n − 1) × 
 | Back-to-back (Tetris o T-spin con línea seguidos) | × 1.5, calculado como `x * 3 / 2` entero |
 | Combo | 50 × contador de combo |
 
-El nivel que multiplica es el anterior a limpiar las líneas. Los puntos de soft drop y hard drop no se multiplican.
+El nivel que multiplica es el anterior a limpiar las líneas, con un máximo de 20. Los puntos de soft drop y hard drop no se multiplican.
 
 - **T-spin:** se detecta con la regla de las 3 esquinas, y el último movimiento tiene que haber sido una rotación. Paredes y piso cuentan como ocupados. Es completo si están ocupadas las 2 esquinas del lado al que apunta la T y al menos 1 trasera, o si la rotación ganó con el test 5. Si no, es mini.
 - **Back-to-back:** multiplica los puntos de la jugada, no el combo. Lo rompe un Single, Double o Triple sin T-spin. Una pieza que no limpia líneas, sea o no T-spin, ni lo rompe ni lo inicia.

@@ -2,9 +2,11 @@ import { shuffleBag } from "./bag.js";
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
+  FULL_SPEED_LEVEL,
   GRAVITY,
   GRAVITY_ONE,
   LINES_PER_LEVEL,
+  LOCK_DELAY_STEP,
   LOCK_DELAY_TICKS,
   MAX_LEVEL,
   MAX_LOCK_RESETS,
@@ -73,6 +75,16 @@ import {
 const levelFor = (lines) =>
   Math.min(MAX_LEVEL, 1 + Math.trunc(lines / LINES_PER_LEVEL));
 
+const speedLevel = (level) => Math.min(FULL_SPEED_LEVEL, level);
+
+/**
+ * Ticks que una pieza pasa apoyada antes de fijarse.
+ * @param {number} level
+ * @returns {number}
+ */
+export const lockDelay = (level) =>
+  LOCK_DELAY_TICKS - LOCK_DELAY_STEP * (level - speedLevel(level));
+
 // Las funciones siguientes modifican `draft`, la copia del estado que crea cada
 // función pública. Los arreglos y la pieza siempre se reemplazan, nunca se editan.
 
@@ -139,7 +151,7 @@ function lockPiece(draft) {
   const result = scoreLock({
     lines,
     tspin,
-    level: draft.level,
+    level: speedLevel(draft.level),
     backToBack: draft.backToBack,
     combo: draft.combo,
   });
@@ -251,7 +263,7 @@ function applyActions(draft, actions) {
 
 function applyGravity(draft) {
   const factor = draft.softDrop ? SOFT_DROP_FACTOR : 1;
-  draft.gravity += GRAVITY[draft.level - 1] * factor;
+  draft.gravity += GRAVITY[speedLevel(draft.level) - 1] * factor;
   while (draft.gravity >= GRAVITY_ONE && fallOne(draft)) {
     draft.gravity -= GRAVITY_ONE;
     if (draft.softDrop) draft.score += SOFT_DROP_POINTS;
@@ -262,7 +274,7 @@ function applyLockDelay(draft) {
   if (fits(draft.board, pieceBelow(draft))) return;
   draft.gravity = 0;
   draft.lockTicks++;
-  if (draft.lockTicks >= LOCK_DELAY_TICKS) lockPiece(draft);
+  if (draft.lockTicks >= lockDelay(draft.level)) lockPiece(draft);
 }
 
 /**

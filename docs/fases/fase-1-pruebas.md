@@ -92,7 +92,7 @@ Coordenadas de `docs/srs-pruebas.md`: `x` de izquierda a derecha, `y` de abajo h
 | --- | --- | --- |
 | GL-E18 | Filas 0 a n−1, con n de 1 a 4, nivel 1 | 100, 300, 500 y 800 puntos; n líneas; quedan 4−n celdas en la columna 9, desde y = 0 |
 | GL-E19 | Fila 0, nivel 1, 9 líneas previas | 100 puntos, 10 líneas y nivel 2 (D6) |
-| GL-E20 | Fila 0, nivel 20, 199 líneas previas | 2000 puntos y sigue en nivel 20 |
+| GL-E20 | Fila 0, nivel 29, 289 líneas previas | 2000 puntos y sigue en nivel 29. Cambiada en la fase 5, con los niveles 21 a 29 |
 | GL-E21 | Filas 0 y 2 | Limpia las 2. De la I quedan (9,0) y (9,1) |
 
 **T-spin.** T en posición (3, 0). Las filas 0 y 1 están llenas salvo los huecos indicados. Acción: `cw` y luego `hardDrop`, que no baja ninguna celda.
