@@ -629,30 +629,33 @@ button:disabled {
   background: var(--lit-t);
 }
 
+/* Etiqueta y Top 100 en la primera fila; el nombre, con todo el ancho, debajo. */
 .ranking-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 1.5rem 1.5rem 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label action"
+    "name name";
+  align-items: center;
+  column-gap: 0.75rem;
+  padding: 1.25rem 1.5rem 1rem;
 }
 
-/* El nombre es el encabezado principal; la etiqueta va encima. */
 .ranking-title {
-  display: flex;
-  flex-direction: column-reverse;
-  min-width: 0;
+  display: contents;
 }
 
 .ranking h1 {
-  font-size: 2.5rem;
+  grid-area: name;
+  font-size: 2.25rem;
   font-weight: 700;
   line-height: 1;
   text-transform: uppercase;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .ranking h2 {
+  grid-area: label;
   color: var(--muted);
   font-size: 0.875rem;
   font-weight: 500;
@@ -661,7 +664,7 @@ button:disabled {
 }
 
 .ranking-header button {
-  flex: none;
+  grid-area: action;
   min-height: 2.75rem;
   padding-inline: 0.75rem;
   border: 0;
