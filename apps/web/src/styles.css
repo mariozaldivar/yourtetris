@@ -1,4 +1,19 @@
-/* El juego es blanco y gris claro; los menús, azules. */
+/* Fuentes pixeladas incluidas en el sitio (licencia OFL, ver fonts/). */
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("./fonts/pixelify-sans-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Jersey 10";
+  src: url("./fonts/jersey-10-latin.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* El juego es blanco y gris claro; los menús y el ranking, de máquina arcade:
+   fondo casi negro, amarillo de la pieza O y los colores de las piezas. */
 :root {
   color-scheme: light;
   --background: #f1f2f4;
@@ -6,23 +21,43 @@
   --border: #d5d9df;
   --text: #15181d;
   --muted: #5c6470;
-  --brand: #1238ff;
-  --brand-dark: #0b24b8;
+  --ink: #14161c;
+  --ink-raised: #1b1e25;
+  --ink-line: #2a2e38;
+  --accent: #ffd23f;
+  --accent-hover: #ffe27a;
+  /* Los avisos del tablero conservan el azul: se leen sobre piezas de cualquier color. */
+  --board-accent: #1238ff;
   --danger: #c81e3a;
+  /* Colores de pieza aclarados, para leerse sobre el fondo oscuro. */
+  --lit-i: #3fd0ee;
+  --lit-o: #ffd23f;
+  --lit-t: #b77cff;
+  --lit-s: #4fd166;
+  --lit-z: #ff6b74;
+  --lit-j: #7f99ff;
+  --lit-l: #ff9a45;
   --gap: 0.75rem;
-  font-family: system-ui, sans-serif;
+  --pixel: "Pixelify Sans", system-ui, sans-serif;
+  --digits: "Jersey 10", "Pixelify Sans", monospace;
+  font-family: var(--pixel);
+  /* La fuente no trae la ligadura «fi»: sin esto, «Oficina» se ve mal. */
+  font-variant-ligatures: none;
   line-height: 1.45;
 }
 
 /* Superficies de menú. */
 .page,
 dialog,
-.overlay {
-  --background: var(--brand);
-  --surface: var(--brand-dark);
-  --border: rgb(255 255 255 / 0.4);
+.overlay,
+.ranking,
+.mini {
+  --background: var(--ink);
+  --surface: var(--ink-line);
+  --border: rgb(255 255 255 / 0.25);
   --text: #ffffff;
-  --muted: #d6deff;
+  --muted: #9aa3b0;
+  --focus: var(--accent);
 }
 
 * {
@@ -40,7 +75,7 @@ body {
 }
 
 body:has(.page) {
-  background: var(--brand);
+  background: var(--ink);
 }
 
 h1,
@@ -76,8 +111,8 @@ button,
 input {
   min-height: 2.75rem;
   padding: 0.5rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 2px solid var(--border);
+  border-radius: 3px;
   background: var(--surface);
   color: var(--text);
   font: inherit; /* 16 px o más: iOS no hace zoom al enfocar. */
@@ -107,15 +142,31 @@ button:disabled {
   cursor: default;
 }
 
+/* Esquinas recortadas un píxel de 4 px, como los botones de una máquina. */
+.primary,
+.start,
+.live,
+.overlay {
+  --notch: var(--fill);
+  border-radius: 0;
+  box-shadow:
+    0 -4px 0 var(--notch),
+    0 4px 0 var(--notch),
+    -4px 0 0 var(--notch),
+    4px 0 0 var(--notch);
+}
+
 .primary {
-  border-color: #ffffff;
-  background: #ffffff;
-  color: var(--brand-dark);
+  --fill: var(--accent);
+  border-color: var(--fill);
+  background: var(--fill);
+  color: var(--ink);
   font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .danger {
-  border-color: #ffffff;
+  border-color: var(--danger);
   background: var(--danger);
   color: #ffffff;
 }
@@ -127,12 +178,12 @@ button:disabled {
   }
 
   .primary:hover:not(:disabled) {
-    background: #e3e8ff;
+    --fill: var(--accent-hover);
   }
 }
 
 :focus-visible {
-  outline: 3px solid var(--text);
+  outline: 3px solid var(--focus, var(--text));
   outline-offset: 2px;
 }
 
@@ -223,10 +274,10 @@ button:disabled {
 }
 
 .stats dd {
-  font-size: 0.85rem;
+  font-family: var(--digits);
+  font-size: 1.2rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.1;
 }
 
 .tools {
@@ -336,9 +387,10 @@ button:disabled {
 }
 
 .callout strong {
-  color: var(--brand);
-  font-size: 3rem;
-  font-weight: 900;
+  color: var(--board-accent);
+  font-family: var(--digits);
+  font-size: 3.6rem;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
@@ -356,7 +408,7 @@ button:disabled {
 }
 
 .callout.big strong {
-  font-size: 4rem;
+  font-size: 4.8rem;
 }
 
 .callout.big .callout-title {
@@ -365,9 +417,14 @@ button:disabled {
 
 .level-up {
   padding: 0.5rem 1rem;
-  border-radius: 99px;
-  background: var(--brand);
-  color: #ffffff;
+  --fill: var(--ink);
+  background: var(--fill);
+  color: var(--accent);
+  box-shadow:
+    0 -4px 0 var(--fill),
+    0 4px 0 var(--fill),
+    -4px 0 0 var(--fill),
+    4px 0 0 var(--fill);
   animation-duration: 1700ms;
 }
 
@@ -409,8 +466,8 @@ button:disabled {
   margin-inline: -2.5rem;
   padding: 1.5rem;
   overflow: auto;
-  border-radius: 20px;
-  background: var(--brand);
+  --fill: var(--ink);
+  background: var(--fill);
   color: var(--text);
   text-align: center;
   touch-action: manipulation;
@@ -418,8 +475,8 @@ button:disabled {
 }
 
 .overlay h2 {
-  font-size: 1.6rem;
-  font-weight: 800;
+  font-size: 1.75rem;
+  font-weight: 700;
 }
 
 /* Deja ver la animación del final antes de pedir la firma. */
@@ -446,6 +503,7 @@ button:disabled {
 
 .overlay input {
   width: 100%;
+  background: var(--ink-line);
   text-align: center;
   user-select: text;
   -webkit-user-select: text;
@@ -462,23 +520,26 @@ button:disabled {
   margin: 0;
   padding: 0.75rem;
   background: none;
+  box-shadow: none;
   touch-action: pan-y;
   animation: none;
 }
 
 .start {
+  --fill: var(--accent);
   border: 0;
-  background: var(--brand);
-  color: #ffffff;
-  font-size: 1.25rem;
-  font-weight: 800;
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 
 .overlay .start {
   width: auto;
   min-height: 3.75rem;
   padding-inline: 1.75rem;
-  border-radius: 16px;
   touch-action: pan-y;
 }
 
@@ -506,86 +567,111 @@ button:disabled {
 .overlay .hint {
   max-width: 16rem;
   padding: 0.25rem 0.5rem;
-  border-radius: 8px;
   background: #ffffff;
   font-size: 0.9rem;
 }
 
 .final-score {
-  font-size: 3rem;
+  color: var(--accent);
+  font-family: var(--digits);
+  font-size: 4.25rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 900;
-  line-height: 1.1;
+  line-height: 0.95;
 }
 
 /* Ranking junto al tablero */
 
 .ranking {
-  padding: 1.25rem 1rem 0;
-  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  background: var(--ink);
+  color: var(--text);
 }
 
-.ranking h1 {
-  font-size: 1.6rem;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
+/* Tira de bloques arriba y abajo del panel. */
+.minos {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  padding-left: 3px;
+  overflow: hidden;
 }
 
-.ranking-about {
-  margin-top: 0.35rem;
-  color: var(--muted);
-  font-size: 0.9rem;
+.minos i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--lit-i);
+}
+
+.minos i:nth-child(7n + 2) {
+  background: var(--lit-s);
+}
+
+.minos i:nth-child(7n + 3) {
+  background: var(--lit-j);
+}
+
+.minos i:nth-child(7n + 4) {
+  background: var(--lit-o);
+}
+
+.minos i:nth-child(7n + 5) {
+  background: var(--lit-z);
+}
+
+.minos i:nth-child(7n + 6) {
+  background: var(--lit-l);
+}
+
+.minos i:nth-child(7n + 7) {
+  background: var(--lit-t);
 }
 
 .ranking-header {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 0.5rem;
-  margin: 1rem 0 0.35rem;
+  gap: 0.75rem;
+  padding: 1.5rem 1.5rem 1rem;
+}
+
+/* El nombre es el encabezado principal; la etiqueta va encima. */
+.ranking-title {
+  display: flex;
+  flex-direction: column-reverse;
+  min-width: 0;
+}
+
+.ranking h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .ranking h2 {
-  font-size: 1.05rem;
-  font-weight: 800;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .ranking-header button {
+  flex: none;
   min-height: 2.75rem;
-  padding-inline: 0.6rem;
-  border-color: transparent;
-  background: transparent;
-  color: var(--brand);
-  font-size: 0.9rem;
+  padding-inline: 0.75rem;
+  border: 0;
+  background: var(--ink-line);
+  color: #ffffff;
   white-space: nowrap;
 }
 
-/* Siempre a la vista al final del panel, aunque la tabla sea larga. */
-.ranking-footer {
-  position: sticky;
-  bottom: 0;
-  margin-top: auto;
-  padding-block: 0.9rem max(1rem, env(safe-area-inset-bottom));
-  background: var(--surface);
-  text-align: center;
-}
-
-.ranking-footer .button {
-  width: 100%;
-  border-color: var(--brand);
-  background: var(--brand);
-  color: #ffffff;
-  font-weight: 700;
-}
-
-.ranking-footer p {
-  margin-top: 0.35rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
 .ranking-note {
+  padding: 0 1.5rem;
   color: var(--muted);
 }
 
@@ -593,48 +679,119 @@ button:disabled {
   display: none;
 }
 
+.ranking .ranking-list {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 4px 1rem;
+}
+
 .ranking-list li {
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
-  gap: 0.25rem;
-  align-items: baseline;
-  padding: 0.45rem 0.6rem;
-  border-radius: 8px;
+  grid-template-columns: 1.875rem minmax(0, 1fr) auto;
+  column-gap: 0.75rem;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 0.5rem;
   font-variant-numeric: tabular-nums;
   text-align: start;
 }
 
 .ranking-list .rank {
+  display: grid;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 3px;
   color: var(--muted);
+  font-family: var(--digits);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+/* El podio, cada lugar con el color de una pieza. */
+.ranking-list [data-place="1"],
+.ranking-list [data-place="2"],
+.ranking-list [data-place="3"] {
+  min-height: 2.75rem;
+}
+
+.ranking-list [data-place="1"] .rank {
+  background: var(--lit-i);
+  color: var(--ink);
+}
+
+.ranking-list [data-place="2"] .rank {
+  background: var(--lit-o);
+  color: var(--ink);
+}
+
+.ranking-list [data-place="3"] .rank {
+  background: var(--lit-t);
+  color: var(--ink);
 }
 
 .ranking-list .nickname {
   overflow: hidden;
+  font-size: 1.1rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.own-tag {
+  margin-left: 0.5rem;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
 .ranking-list .points {
-  font-weight: 700;
+  font-family: var(--digits);
+  font-size: 1.6rem;
+  line-height: 1;
 }
 
-.ranking-list li:first-child .points {
-  font-weight: 900;
+.ranking-list [data-place="1"] .points {
+  font-size: 2.1rem;
 }
 
-.ranking-list .own {
-  background: #e5e9ff;
+.ranking-list :is([data-place="2"], [data-place="3"]) .points {
+  font-size: 1.85rem;
 }
 
+/* La partida en curso, en amarillo, sube por la tabla. */
 .ranking-list .live {
-  background: var(--brand);
-  color: #ffffff;
-  font-weight: 700;
+  --fill: var(--accent);
+  min-height: 3.5rem;
+  margin: 4px;
+  background: var(--fill);
+  color: var(--ink);
   animation: climb 320ms cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 
 .ranking-list .live .rank {
-  color: inherit;
+  background: var(--ink);
+  color: var(--accent);
+}
+
+.live .nickname {
+  display: grid;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.live .gap {
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.live .gap:empty {
+  display: none;
+}
+
+.ranking-list .live .points {
+  font-size: 2.1rem;
 }
 
 @keyframes climb {
@@ -643,13 +800,21 @@ button:disabled {
   }
 }
 
+.ranking-footer {
+  margin-top: auto;
+  padding: 1rem 1.5rem;
+}
+
+.ranking-footer a {
+  text-underline-offset: 4px;
+}
+
+/* Antes de empezar, en el teléfono: los cinco primeros, como el panel. */
 .mini {
   width: min(18rem, 100%);
-  padding: 0.75rem 0.6rem 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: #ffffff;
-  --border: #d5d9df;
+  padding: 0.75rem 0.5rem 0.5rem;
+  background: var(--ink);
+  color: var(--text);
 }
 
 .mini:has(.mini-ranking:empty) {
@@ -658,7 +823,7 @@ button:disabled {
 
 .mini-title {
   margin-bottom: 0.35rem;
-  font-weight: 800;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
@@ -722,7 +887,7 @@ button:disabled {
   }
 
   .stats dd {
-    font-size: 1.5rem;
+    font-size: 2.1rem;
   }
 
   .rail canvas {
@@ -736,11 +901,9 @@ button:disabled {
   }
 
   .ranking {
-    display: flex;
-    flex-direction: column;
     height: 100%;
     min-height: 0;
-    padding-right: max(1rem, env(safe-area-inset-right));
+    padding-right: env(safe-area-inset-right);
   }
 
   .ranking-list {
@@ -761,6 +924,14 @@ button:disabled {
   }
 }
 
+/* En el teléfono, «Toca para jugar» cabe en una línea sobre el tablero. */
+@media (max-width: 30rem) {
+  .overlay .start {
+    padding-inline: 1.1rem;
+    font-size: 1.2rem;
+  }
+}
+
 /* Teléfonos muy angostos: antes de empezar, solo el botón y los puntajes. */
 @media (max-width: 22rem) {
   .overlay .hint {
@@ -768,9 +939,8 @@ button:disabled {
   }
 
   .mini-ranking li {
-    grid-template-columns: 1rem minmax(0, 1fr) auto;
+    column-gap: 0.4rem;
     padding-inline: 0.25rem;
-    font-size: 0.85rem;
   }
 
   .overlay .start {
@@ -791,7 +961,7 @@ button:disabled {
   }
 
   .stats dd {
-    font-size: 1rem;
+    font-size: 1.4rem;
   }
 
   .rail canvas {
@@ -802,37 +972,17 @@ button:disabled {
     width: 2.25rem;
   }
 
-  .ranking-about {
-    display: none;
-  }
-
-  .ranking {
-    padding-top: 0.75rem;
+  .ranking-header {
+    padding: 0.75rem 1rem 0.5rem;
   }
 
   .ranking h1 {
-    font-size: 1.2rem;
-  }
-
-  .ranking-header {
-    margin-top: 0;
-  }
-
-  .ranking h2 {
-    font-size: 0.9rem;
-  }
-
-  .ranking-footer .button {
-    padding-inline: 0.5rem;
-    font-size: 0.85rem;
-  }
-
-  .ranking-footer p {
-    font-size: 0.75rem;
+    font-size: 1.5rem;
   }
 
   .ranking-footer {
-    padding-top: 0.4rem;
+    padding: 0.4rem 1rem;
+    font-size: 0.875rem;
   }
 
   /* El tablero es angosto: los menús sobresalen a los lados. */
@@ -882,14 +1032,14 @@ button:disabled {
 
 .page h1 {
   font-size: clamp(2.25rem, 8vw, 3.5rem);
-  font-weight: 900;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .page h2 {
   margin-top: 1.5rem;
   font-size: 1.6rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .page:has(.wordmark) {
@@ -918,7 +1068,7 @@ button:disabled {
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background: var(--brand);
+  background: var(--ink);
 }
 
 .falling {
@@ -932,8 +1082,37 @@ button:disabled {
 }
 
 .falling i {
-  border-radius: 16%;
-  background: rgb(255 255 255 / 0.1);
+  border-radius: 12%;
+  background: var(--piece);
+  opacity: 0.16;
+}
+
+.falling:nth-child(1) {
+  --piece: var(--lit-i);
+}
+
+.falling:nth-child(2) {
+  --piece: var(--lit-o);
+}
+
+.falling:nth-child(3) {
+  --piece: var(--lit-t);
+}
+
+.falling:nth-child(4) {
+  --piece: var(--lit-s);
+}
+
+.falling:nth-child(5) {
+  --piece: var(--lit-z);
+}
+
+.falling:nth-child(6) {
+  --piece: var(--lit-j);
+}
+
+.falling:nth-child(7) {
+  --piece: var(--lit-l);
 }
 
 .falling:nth-child(1) {
@@ -1024,14 +1203,13 @@ button:disabled {
   display: grid;
   gap: 0.6rem;
   padding: 1.25rem;
-  border-radius: 16px;
-  background: var(--surface);
+  background: var(--ink-raised);
   overflow-wrap: anywhere;
 }
 
 .scoreboards h3 {
   font-size: 1.35rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .scoreboards button {
@@ -1050,7 +1228,7 @@ dialog {
   padding: 1.25rem;
   overflow: auto;
   border: 0;
-  border-radius: 20px;
+  border-radius: 0;
   background: var(--background);
   color: var(--text);
 }
@@ -1083,7 +1261,7 @@ dialog form {
 .dialog-header h2 {
   min-width: 0;
   font-size: 1.6rem;
-  font-weight: 800;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
@@ -1104,7 +1282,7 @@ table {
 th,
 td {
   padding: 0.45rem 0.5rem;
-  border-bottom: 1px solid rgb(255 255 255 / 0.2);
+  border-bottom: 1px solid var(--ink-line);
   text-align: start;
   white-space: nowrap;
 }
@@ -1118,8 +1296,15 @@ th {
   text-align: end;
 }
 
+td.number {
+  font-family: var(--digits);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
 tr.own {
-  background: var(--brand-dark);
+  background: var(--ink-line);
+  color: var(--accent);
 }
 
 .keys li,
@@ -1139,7 +1324,7 @@ tr.own {
   flex: 1;
   min-width: 0;
   padding: 0;
-  accent-color: #ffffff;
+  accent-color: var(--accent);
 }
 
 .slider output {
