@@ -57,6 +57,19 @@ test("RF-07: un nickname no válido no se envía", async ({ page, isMobile }) =>
   await expect(page.getByLabel("Firma con tu nickname")).toBeVisible();
 });
 
+test("RF-07: una firma ofensiva no se envía", async ({ page, isMobile }) => {
+  await page.goto("/s/demo");
+  await start(page, isMobile);
+  await dropUntilGameOver(page, isMobile);
+  await sign(page, "n1gg4");
+  await expect(page.getByRole("alert")).toHaveText(
+    "Ese nickname no está permitido. Elige otro.",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Fin de la partida" }),
+  ).toBeVisible();
+});
+
 test("E2E-08, CA-10: una partida que termina por gravedad se acepta", async ({
   page,
 }) => {
