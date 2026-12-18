@@ -17,12 +17,27 @@ export function withEntry(entries, entry) {
   }));
 }
 
-const row = ({ rank, nickname, score }, className) =>
+const MINOS = 26;
+
+/** Tira de bloques de colores que enmarca el panel. Solo decora. */
+const minoStrip = () =>
+  h(
+    "div",
+    { class: "minos", "aria-hidden": "true" },
+    ...Array.from({ length: MINOS }, () => h("i")),
+  );
+
+const row = ({ rank, nickname, score }, own) =>
   h(
     "li",
-    { class: className },
+    { class: own && "own", "data-place": rank },
     h("span", { class: "rank" }, rank),
-    h("span", { class: "nickname" }, nickname),
+    h(
+      "span",
+      { class: "nickname" },
+      nickname,
+      own && h("span", { class: "own-tag" }, "tuya"),
+    ),
     h("span", { class: "points" }, formatNumber(score)),
   );
 
@@ -41,16 +56,16 @@ export function createRankingPanel({ title, action, ownGames }) {
   const element = h(
     "aside",
     { class: "ranking", "aria-label": "Tabla de puntajes" },
-    title,
-    h(
-      "p",
-      { class: "ranking-about" },
-      "Acomoda las piezas, completa líneas para sumar puntos y llega al primer lugar.",
-    ),
+    minoStrip(),
     h(
       "header",
       { class: "ranking-header" },
-      h("h2", null, "Mejores puntajes"),
+      h(
+        "div",
+        { class: "ranking-title" },
+        title,
+        h("h2", null, "Mejores puntajes"),
+      ),
       action,
     ),
     note,
@@ -61,15 +76,23 @@ export function createRankingPanel({ title, action, ownGames }) {
       // En otra pestaña, para no perder la partida en curso.
       h(
         "a",
-        { class: "button", href: "/me", target: "_blank", rel: "noopener" },
-        "Crear tu propio marcador",
+        { href: "/me", target: "_blank", rel: "noopener" },
+        "Crea tu propio marcador",
       ),
-      h("p", null, "para competir con tus amigos"),
     ),
+    minoStrip(),
   );
   const miniTitle = h("p", { class: "mini-title" }, "Mejores puntajes");
-  const live = row({ rank: "", nickname: "Tú", score: 0 }, "live");
-  const [liveRank, , livePoints] = live.children;
+  const liveRank = h("span", { class: "rank" });
+  const liveGap = h("span", { class: "gap" });
+  const livePoints = h("span", { class: "points" });
+  const live = h(
+    "li",
+    { class: "live" },
+    liveRank,
+    h("span", { class: "nickname" }, "Tú", liveGap),
+    livePoints,
+  );
   let entries = [];
   let place = null;
 
@@ -78,7 +101,9 @@ export function createRankingPanel({ title, action, ownGames }) {
     const others = [...list.children].filter((item) => item !== live);
     others.forEach((item, i) => {
       const { rank, score: points } = entries[i];
-      item.firstChild.textContent = rank + (points < score ? 1 : 0);
+      const shown = rank + (points < score ? 1 : 0);
+      item.firstChild.textContent = shown;
+      item.dataset.place = shown;
     });
   };
 
@@ -92,15 +117,12 @@ export function createRankingPanel({ title, action, ownGames }) {
       entries = next;
       const own = ownGames();
       const rows = (items) =>
-        items.map((entry) => row(entry, own.has(entry.gameId) && "own"));
+        items.map((entry) => row(entry, own.has(entry.gameId)));
       const wasLive = live.isConnected;
       place = null;
       list.replaceChildren(...rows(entries));
       mini.replaceChildren(...rows(entries.slice(0, MINI_SIZE)));
-      note.textContent =
-        entries.length === 0
-          ? "Nadie ha jugado aquí. El primer lugar es tuyo."
-          : "";
+      note.textContent = entries.length === 0 ? "Todavía no hay puntajes." : "";
       if (wasLive) this.showLive(Number(live.dataset.score));
     },
 
@@ -134,7 +156,14 @@ export function createRankingPanel({ title, action, ownGames }) {
       const moved = !live.isConnected || live.nextElementSibling !== next;
       live.dataset.score = score;
       liveRank.textContent = above + 1;
+      live.dataset.place = above + 1;
       livePoints.textContent = formatNumber(score);
+      const ahead = entries[above - 1];
+      liveGap.textContent = ahead
+        ? `a ${formatNumber(ahead.score - score)} del ${ahead.rank}.º`
+        : entries.length > 0
+          ? "Primer lugar"
+          : "";
       if (place !== `${above}/${beaten}`) renumber(score);
       place = `${above}/${beaten}`;
       if (!moved) return;
