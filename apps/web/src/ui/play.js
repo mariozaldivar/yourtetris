@@ -4,6 +4,7 @@ import { createSession } from "../game/session.js";
 import { createHistory } from "../history.js";
 import { createGestures } from "../input/gestures.js";
 import { createKeyboard } from "../input/keyboard.js";
+import { isOffensive } from "../profanity.js";
 import { loadSettings, saveSettings } from "../settings.js";
 import { createSubmissions } from "../submissions.js";
 import { createBoardView, drawPreview } from "./board.js";
@@ -328,6 +329,12 @@ export function mountPlay(root, { api, store, scoreboardId }) {
             if (!NICKNAME_PATTERN.test(nickname)) {
               message.textContent =
                 "Usa de 1 a 16 letras, números, espacios, guiones o guiones bajos.";
+              input.focus();
+              return;
+            }
+            if (isOffensive(nickname)) {
+              message.textContent =
+                "Ese nickname no está permitido. Elige otro.";
               input.focus();
               return;
             }

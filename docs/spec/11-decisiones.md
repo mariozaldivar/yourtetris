@@ -58,7 +58,8 @@ Estas decisiones están fijadas para que el agente no se bloquee. Cualquiera se 
 
 - [x] **Costo de WAF:** resuelto. La distribución usa el plan Free de CloudFront, que incluye WAF.
 - [ ] **Partidas manuales pendientes de la fase 3:** hay 2 de las 5 y son cortas. Mario decidió seguir con la fase 4 y grabar el resto después.
-- [ ] **Moderación de nicknames y nombres de scoreboards:** ¿se filtra lenguaje ofensivo o basta con que el creador quite entradas?
+- [x] **Moderación de nicknames:** resuelto por Mario en la fase 5. El cliente rechaza las firmas con insultos o malas palabras usando una lista corta de expresiones regulares (`apps/web/src/profanity.js`), tolerante a acentos, números en lugar de letras, letras repetidas y separadores. Es solo una barrera en el cliente: el servidor no filtra, y si alguien la salta, el creador quita la entrada. Los nombres de scoreboard no se filtran.
+- [ ] **Filtro de firmas más estricto (pendiente):** reemplazar la lista corta del cliente por un sistema más estricto, validado también en el servidor, y decidir si se filtran los nombres de scoreboard. Marcado con `test.todo` en `apps/web/test/profanity.test.js`.
 
 ## Regla para el agente
 
