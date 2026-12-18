@@ -87,6 +87,7 @@ locals {
 resource "aws_cloudfront_distribution" "site" {
   enabled             = true
   comment             = "yourtetris"
+  aliases             = [local.site_domain]
   default_root_object = "index.html"
   http_version        = "http2and3"
   is_ipv6_enabled     = true
@@ -152,7 +153,10 @@ resource "aws_cloudfront_distribution" "site" {
     }
   }
 
+  # SNI no tiene costo; una IP dedicada ("vip") cuesta 600 USD al mes.
   viewer_certificate {
-    cloudfront_default_certificate = true
+    acm_certificate_arn      = aws_acm_certificate_validation.site.certificate_arn
+    ssl_support_method       = "sni-only"
+    minimum_protocol_version = "TLSv1.2_2021"
   }
 }
