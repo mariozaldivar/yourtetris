@@ -17,7 +17,7 @@ Estas decisiones están fijadas para que el agente no se bloquee. Cualquiera se 
 | Logs de partidas | No se guardan tras validar | Guardarlos comprimidos en S3 para análisis futuro |
 | PRNG | mulberry32 | Cualquier PRNG entero de 32 bits documentado |
 | PITR de DynamoDB | Desactivado (tiene costo) | Activarlo si los rankings se vuelven valiosos |
-| Dominio | El dominio por defecto de CloudFront; Terraform no gestiona DNS. Mario vinculará más adelante un subdominio de mariozaldivar.com desde Cloudflare. | Dominio propio en Terraform: alternate domain name y certificado ACM (us-east-1) en CloudFront, más el CNAME con el provider de Cloudflare |
+| Dominio | `tetris.mariozaldivar.com`. Terraform gestiona el certificado ACM (us-east-1, validación por DNS) y el alternate domain name de CloudFront; los registros DNS se crean a mano en Cloudflare, con el proxy apagado, para no guardar en el CI un token con acceso a la zona del homelab. Se vincula en dos merges: primero el certificado y, ya emitido, CloudFront y Cognito | Registros DNS con el provider de Cloudflare en Terraform |
 | Entornos y deploy | Un solo entorno; cada merge a `main` despliega directamente si la suite pasa | Entornos `dev` y `prod` con promoción manual |
 | Nombres y etiquetas de recursos | Los que define `infra/` | Convención fijada en la especificación |
 | Tick final | El cliente envía `ticks` y el re-juego exige que el game over ocurra exactamente ahí | Simular sin límite tras la última acción, que haría inalcanzable `NOT_GAME_OVER` |

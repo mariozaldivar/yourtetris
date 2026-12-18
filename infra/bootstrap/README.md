@@ -38,3 +38,30 @@ Lo que Terraform no gestiona. Se hace una sola vez, con un perfil de administrad
    ```
 
 Después del primer deploy, confirma la suscripción a las alertas en el correo que envía AWS.
+
+## Dominio propio (fase 5)
+
+`tetris.mariozaldivar.com` se vincula en dos merges, porque CloudFront solo acepta el certificado cuando ACM ya lo emitió.
+
+**Antes del primer merge:**
+
+1. **Permisos de ACM del rol del deploy.**
+
+   ```sh
+   aws iam put-role-policy --role-name yourtetris-deploy --policy-name deploy-domain \
+     --policy-document file://infra/bootstrap/deploy-permissions-domain.json --profile Mario-Proyectos
+   ```
+
+2. **CAA en Cloudflare.** Si `mariozaldivar.com` tiene registros CAA, agrega uno que permita a ACM emitir: `0 issue "amazon.com"`. Sin registros CAA no hace falta.
+
+**Después del primer merge:**
+
+3. **CNAME de validación.** Lee el registro con `terraform -chdir=infra output site_certificate_validation` (también aparece al final del `terraform apply` en el log del deploy) y créalo en Cloudflare como `CNAME`, con el proxy apagado (nube gris). No lo borres: ACM lo usa para renovar el certificado.
+4. Espera a que el certificado pase a `ISSUED`:
+
+   ```sh
+   aws acm list-certificates --region us-east-1 --profile Mario-Proyectos \
+     --query "CertificateSummaryList[?DomainName=='tetris.mariozaldivar.com'].Status"
+   ```
+
+Hecho esto se puede hacer el segundo merge, que pone el dominio en CloudFront y en Cognito.
